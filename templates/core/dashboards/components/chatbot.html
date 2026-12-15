@@ -1,0 +1,366 @@
+<!-- Floating Chatbot Toggle Button -->
+<style>
+    #fleet-chat-history img {
+        max-width: 100%;
+        border-radius: 8px;
+        margin-top: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+</style>
+<div id="fleet-chat-toggle" class="d-flex align-items-center justify-content-center shadow-lg" 
+     style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: var(--clr-cyan); color: var(--clr-navy); cursor: pointer; z-index: 9999; transition: transform 0.3s ease;">
+    <i class="fa-solid fa-robot fs-3"></i>
+</div>
+
+<!-- Chatbot Panel Container -->
+<div id="fleet-chat-panel" class="shadow-lg d-none flex-column" 
+     style="position: fixed; bottom: 100px; right: 30px; width: 400px; height: 600px; max-height: 80vh; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 20px; z-index: 9998; border: 1px solid rgba(0,0,0,0.1); overflow: hidden;">
+    
+    <!-- Header -->
+    <div class="p-3 d-flex justify-content-between align-items-center" style="background: var(--clr-navy); color: white;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-robot text-info"></i>
+            <h6 class="mb-0 fw-bold">Fleet Operations Assistant</h6>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <button id="fleet-chat-tts-toggle" class="btn btn-sm text-muted border-0" style="font-size: 1rem;" title="Toggle voice output"><i class="fa-solid fa-volume-xmark"></i></button>
+            <button id="fleet-chat-close" class="btn btn-sm text-white border-0"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+    
+    <!-- Chat History -->
+    <div id="fleet-chat-history" class="flex-grow-1 p-3 overflow-auto" style="background: var(--clr-fog); display: flex; flex-direction: column; gap: 15px;">
+        <!-- Welcome Message -->
+        <div class="d-flex gap-2">
+            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: var(--clr-cyan); color: var(--clr-navy); flex-shrink: 0;">
+                <i class="fa-solid fa-robot fs-6"></i>
+            </div>
+            <div class="p-2 shadow-sm rounded bg-white" style="max-width: 85%; font-size: 0.9rem;">
+                Hello! I am your AI Fleet Assistant. How can I help you optimize your operations today?
+            </div>
+        </div>
+    </div>
+    
+    <!-- Typing Indicator -->
+    <div id="fleet-chat-typing" class="p-2 ms-5 d-none text-muted small">
+        <i class="fa-solid fa-ellipsis fa-fade"></i> AI is thinking...
+    </div>
+    
+    <!-- Input Area -->
+    <div class="p-3 bg-white border-top">
+        <form id="fleet-chat-form" class="d-flex gap-2">
+            <input type="text" id="fleet-chat-input" class="form-control rounded-pill bg-light border-0 px-3" placeholder="Ask a question..." autocomplete="off">
+            <button type="submit" class="btn rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--clr-cyan); color: var(--clr-navy); flex-shrink: 0;">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    let ttsEnabled = false;
+
+    // Clean markdown and formatting from text for TTS speech
+    function cleanTextForSpeech(text) {
+        if (!text) return "";
+        let clean = text
+            .replace(/\*\*([^*]+)\*\*/g, '$1') // Bold
+            .replace(/\*([^*]+)\*/g, '$1')     // Italics
+            .replace(/`([^`]+)`/g, '$1')       // Code
+            .replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1') // Links
+            .replace(/!\[[^\]]*\]\([^\)]+\)/g, '') // Images (remove)
+            .replace(/<\/?[^>]+(>|$)/g, "");   // Strip any html tags
+        return clean.trim();
+    }
+
+    function showVoiceToast(message) {
+        try {
+            const panel = document.getElementById("fleet-chat-panel");
+            if (!panel) return;
+            
+            let toast = document.getElementById("fleet-chat-voice-toast");
+            if (!toast) {
+                toast = document.createElement("div");
+                toast.id = "fleet-chat-voice-toast";
+                toast.style.position = "absolute";
+                toast.style.top = "60px";
+                toast.style.left = "50%";
+                toast.style.transform = "translateX(-50%)";
+                toast.style.background = "rgba(57, 192, 237, 0.95)";
+                toast.style.color = "#0B192C";
+                toast.style.padding = "6px 16px";
+                toast.style.borderRadius = "20px";
+                toast.style.fontSize = "0.75rem";
+                toast.style.fontWeight = "bold";
+                toast.style.zIndex = "10000";
+                toast.style.pointerEvents = "none";
+                toast.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
+                toast.style.transition = "opacity 0.3s ease";
+                panel.appendChild(toast);
+            }
+            toast.innerHTML = "🔊 " + message;
+            toast.style.opacity = "1";
+            
+            if (window.voiceToastTimeout) clearTimeout(window.voiceToastTimeout);
+            window.voiceToastTimeout = setTimeout(() => {
+                toast.style.opacity = "0";
+            }, 3000);
+        } catch (e) {
+            console.error("Failed to show voice toast:", e);
+        }
+    }
+
+    function playFallbackAudio(text) {
+        try {
+            console.log("TTS debug - playing fallback Youdao audio stream");
+            showVoiceToast("Luffy is speaking (Audio Stream)...");
+            
+            const cleanText = cleanTextForSpeech(text);
+            const url = "https://dict.youdao.com/dictvoice?type=2&audio=" + encodeURIComponent(cleanText);
+            const audio = new Audio(url);
+            audio.play().catch(e => {
+                console.error("TTS debug - fallback audio playback blocked by browser:", e);
+                showVoiceToast("⚠️ Audio playback blocked by browser!");
+            });
+        } catch (e) {
+            console.error("TTS debug - fallback audio failed:", e);
+        }
+    }
+
+    function speakText(text) {
+        const cleanSpeechText = cleanTextForSpeech(text);
+        if (!cleanSpeechText) return;
+        
+        try {
+            console.log("TTS debug - trying ElevenLabs Luffy voice");
+            // Call our Django ElevenLabs TTS view
+            const audio = new Audio("/ai/api/tts/?text=" + encodeURIComponent(cleanSpeechText));
+            
+            audio.onloadeddata = function() {
+                // ElevenLabs is configured and loaded successfully!
+                audio.play().then(() => {
+                    showVoiceToast("Luffy is speaking (ElevenLabs)...");
+                }).catch(e => {
+                    console.warn("TTS debug - ElevenLabs play blocked by browser, falling back:", e);
+                    speakLocalTextFallback(cleanSpeechText);
+                });
+            };
+            
+            audio.onerror = function() {
+                // ElevenLabs failed or not configured (e.g. 400 response from views.api_tts)
+                console.log("TTS debug - ElevenLabs not configured or failed, falling back to local TTS");
+                speakLocalTextFallback(cleanSpeechText);
+            };
+        } catch (err) {
+            console.warn("TTS debug - ElevenLabs request failed, falling back:", err);
+            speakLocalTextFallback(cleanSpeechText);
+        }
+    }
+
+    function speakLocalTextFallback(cleanSpeechText) {
+        if (!window.speechSynthesis) {
+            console.warn("Speech Synthesis is not supported in this browser. Trying fallback audio...");
+            playFallbackAudio(cleanSpeechText);
+            return;
+        }
+        
+        try {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.resume();
+            
+            const utterance = new SpeechSynthesisUtterance(cleanSpeechText);
+            utterance.lang = 'en-US';
+            
+            const voices = window.speechSynthesis.getVoices();
+            let selectedVoice = voices.find(v => v.name.includes("Google US English Male")) || 
+                            voices.find(v => v.name.includes("David")) || 
+                            voices.find(v => v.lang.startsWith("en-"));
+                            
+            if (selectedVoice) {
+                console.log("TTS debug - selected local voice:", selectedVoice.name);
+                utterance.voice = selectedVoice;
+            } else {
+                console.log("TTS debug - using default system voice");
+            }
+            
+            utterance.pitch = 0.85; 
+            utterance.rate = 0.90;  
+            
+            utterance.onstart = () => {
+                console.log("TTS debug - speech started speaking.");
+                showVoiceToast("Assistant is speaking (Local)...");
+            };
+            
+            utterance.onend = () => console.log("TTS debug - speech finished successfully.");
+            
+            utterance.onerror = function(event) {
+                console.warn("TTS debug - SpeechSynthesis failed, playing fallback Youdao audio...", event.error);
+                playFallbackAudio(cleanSpeechText);
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        } catch (err) {
+            console.warn("TTS debug - SpeechSynthesis exception, playing fallback Youdao audio...", err);
+            playFallbackAudio(cleanSpeechText);
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const toggleBtn = document.getElementById("fleet-chat-toggle");
+        const closeBtn = document.getElementById("fleet-chat-close");
+        const panel = document.getElementById("fleet-chat-panel");
+        const form = document.getElementById("fleet-chat-form");
+        const input = document.getElementById("fleet-chat-input");
+        const history = document.getElementById("fleet-chat-history");
+        const typing = document.getElementById("fleet-chat-typing");
+        const ttsToggle = document.getElementById("fleet-chat-tts-toggle");
+        
+        let isOpen = false;
+        let conversationId = null;
+        
+        // Force browser to load SpeechSynthesis voices
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+        }
+        
+        // Setup GSAP initial state
+        gsap.set(panel, { y: 50, opacity: 0, scale: 0.9, transformOrigin: "bottom right" });
+        
+        function openChat() {
+            panel.classList.remove('d-none');
+            panel.classList.add('d-flex');
+            gsap.to(panel, { duration: 0.4, y: 0, opacity: 1, scale: 1, ease: "back.out(1.2)" });
+            toggleBtn.style.transform = "scale(0)";
+            isOpen = true;
+            input.focus();
+        }
+        
+        function closeChat() {
+            gsap.to(panel, { 
+                duration: 0.3, y: 50, opacity: 0, scale: 0.9, ease: "power2.in",
+                onComplete: () => {
+                    panel.classList.add('d-none');
+                    panel.classList.remove('d-flex');
+                }
+            });
+            toggleBtn.style.transform = "scale(1)";
+            isOpen = false;
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        }
+        
+        toggleBtn.addEventListener("click", openChat);
+        closeBtn.addEventListener("click", closeChat);
+        
+        // Voice toggle handler
+        ttsToggle.addEventListener("click", function() {
+            ttsEnabled = !ttsEnabled;
+            if (ttsEnabled) {
+                ttsToggle.innerHTML = '<i class="fa-solid fa-volume-high text-info"></i>';
+                ttsToggle.classList.remove("text-muted");
+                speakText("Voice feedback activated!");
+            } else {
+                ttsToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                ttsToggle.classList.add("text-muted");
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+        });
+        
+        function addMessage(text, isUser) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `d-flex gap-2 ${isUser ? 'flex-row-reverse' : ''}`;
+            
+            let iconHtml = isUser 
+                ? `<div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white" style="width: 35px; height: 35px; flex-shrink: 0;"><i class="fa-solid fa-user fs-6"></i></div>`
+                : `<div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; background: var(--clr-cyan); color: var(--clr-navy); flex-shrink: 0;"><i class="fa-solid fa-robot fs-6"></i></div>`;
+                
+            let bubbleColor = isUser ? 'background: var(--clr-navy); color: white;' : 'background: white; color: var(--clr-navy); border: 1px solid rgba(0,0,0,0.05);';
+            let parsedText = isUser ? text : marked.parse(text); // parse markdown for AI
+            
+            // Create bubble div
+            const bubbleDiv = document.createElement("div");
+            bubbleDiv.className = "p-3 shadow-sm rounded position-relative";
+            bubbleDiv.style = `max-width: 85%; font-size: 0.95rem; padding-bottom: 24px !important; ${bubbleColor}`;
+            
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "bubble-content";
+            contentDiv.innerHTML = parsedText;
+            bubbleDiv.appendChild(contentDiv);
+            
+            if (!isUser) {
+                const speakBtn = document.createElement("button");
+                speakBtn.type = "button";
+                speakBtn.className = "btn btn-sm p-0 text-muted border-0 position-absolute speak-btn";
+                speakBtn.style.bottom = "5px";
+                speakBtn.style.right = "8px";
+                speakBtn.style.fontSize = "0.75rem";
+                speakBtn.title = "Read out loud";
+                speakBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                speakBtn.addEventListener("click", function() {
+                    speakText(text); // Speak the raw text directly
+                });
+                bubbleDiv.appendChild(speakBtn);
+            }
+            
+            msgDiv.innerHTML = iconHtml;
+            msgDiv.appendChild(bubbleDiv);
+            
+            history.appendChild(msgDiv);
+            history.scrollTop = history.scrollHeight;
+
+            // Trigger TTS if enabled
+            if (!isUser && ttsEnabled) {
+                speakText(text);
+            }
+        }
+        
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = "";
+            typing.classList.remove("d-none");
+            
+            if (window.speechSynthesis && ttsEnabled) {
+                window.speechSynthesis.cancel(); // stop current reading
+            }
+            
+            try {
+                const response = await fetch("/ai/api/chat/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: conversationId
+                    })
+                });
+                
+                const data = await response.json();
+                typing.classList.add("d-none");
+                
+                if (data.error) {
+                    addMessage("Sorry, I encountered an error: " + data.error, false);
+                } else {
+                    conversationId = data.conversation_id;
+                    addMessage(data.response, false);
+                }
+            } catch (err) {
+                typing.classList.add("d-none");
+                addMessage("Failed to connect to the AI service.", false);
+            }
+        });
+    });
+</script>

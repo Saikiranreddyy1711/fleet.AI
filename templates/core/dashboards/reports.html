@@ -1,0 +1,273 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}Reports & Insights{% endblock %}
+{% block dashboard_subtitle %}Generate, view, and export fleet data{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .report-card {
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+    .report-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--sage);
+        background-color: rgba(101, 122, 61, 0.03);
+    }
+    .table-hover tbody tr:hover {
+        background-color: rgba(101, 122, 61, 0.03);
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0" style="color: var(--navy);">Available Reports</h5>
+    <div class="input-group" style="width: 250px;">
+        <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+        <input type="text" class="form-control border-start-0 ps-0" placeholder="Search reports...">
+    </div>
+</div>
+
+<!-- Report Cards Grid -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="stat-card report-card p-4 h-100 d-flex flex-column">
+            <div class="rounded-circle p-3 mb-3 align-self-start" style="background: rgba(101, 122, 61, 0.1);">
+                <i class="fa-solid fa-truck fs-4" style="color: var(--sage);"></i>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--navy);">Fleet Health & Status</h5>
+            <p class="text-muted small mb-4 flex-grow-1">Comprehensive breakdown of vehicle health scores, maintenance logs, and active status.</p>
+            <button class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="generateReport(this, 'Fleet Health')">Generate Report</button>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card report-card p-4 h-100 d-flex flex-column">
+            <div class="rounded-circle p-3 mb-3 align-self-start" style="background: rgba(245, 163, 64, 0.1);">
+                <i class="fa-solid fa-id-badge fs-4" style="color: var(--orange);"></i>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--navy);">Driver Performance</h5>
+            <p class="text-muted small mb-4 flex-grow-1">Analytics on driver scores, incident rates, and hours of service (HOS) compliance.</p>
+            <button class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="generateReport(this, 'Driver Performance')">Generate Report</button>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card report-card p-4 h-100 d-flex flex-column">
+            <div class="rounded-circle p-3 mb-3 align-self-start" style="background: rgba(242, 107, 114, 0.1);">
+                <i class="fa-solid fa-gas-pump fs-4" style="color: var(--coral);"></i>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--navy);">Fuel & Expenses</h5>
+            <p class="text-muted small mb-4 flex-grow-1">Detailed breakdown of fuel consumption, toll costs, and average cost per mile.</p>
+            <button class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="generateReport(this, 'Fuel & Expenses')">Generate Report</button>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card report-card p-4 h-100 d-flex flex-column">
+            <div class="rounded-circle p-3 mb-3 align-self-start" style="background: var(--blue-pale);">
+                <i class="fa-solid fa-route fs-4" style="color: var(--blue);"></i>
+            </div>
+            <h5 class="fw-bold mb-2" style="color: var(--navy);">Route Utilization</h5>
+            <p class="text-muted small mb-4 flex-grow-1">Metrics on most heavily trafficked routes, delays, and optimization opportunities.</p>
+            <button class="btn btn-outline-secondary btn-sm w-100 fw-bold" onclick="generateReport(this, 'Route Utilization')">Generate Report</button>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Generations Table -->
+<div class="stat-card p-0 overflow-hidden">
+    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0" style="color: var(--navy);">Recent Generations</h5>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-light text-muted dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-filter"></i> Filter
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" href="#" onclick="filterReports('all')">All Reports</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#" onclick="filterReports('Financial')">Financial</a></li>
+                <li><a class="dropdown-item" href="#" onclick="filterReports('Safety')">Safety</a></li>
+                <li><a class="dropdown-item" href="#" onclick="filterReports('Operations')">Operations</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="px-4 py-3 text-uppercase small fw-bold text-muted border-bottom-0">Report Name</th>
+                    <th class="py-3 text-uppercase small fw-bold text-muted border-bottom-0">Category</th>
+                    <th class="py-3 text-uppercase small fw-bold text-muted border-bottom-0">Date Generated</th>
+                    <th class="py-3 text-uppercase small fw-bold text-muted border-bottom-0">Status</th>
+                    <th class="py-3 text-uppercase small fw-bold text-muted border-bottom-0">Size</th>
+                    <th class="px-4 py-3 text-uppercase small fw-bold text-muted border-bottom-0 text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+                {% for report in recent_reports %}
+                <tr class="report-row" data-category="{{ report.type }}">
+                    <td class="px-4 py-3 fw-bold" style="color: var(--navy);">
+                        <i class="fa-solid fa-file-pdf text-danger me-2"></i> {{ report.name }}
+                    </td>
+                    <td class="py-3">{{ report.type }}</td>
+                    <td class="py-3 text-muted">{{ report.date }}</td>
+                    <td class="py-3">
+                        {% if report.status == 'Ready' %}
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3">Ready</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">{{ report.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 text-muted">{{ report.size }}</td>
+                    <td class="px-4 py-3 text-end">
+                        <button class="btn btn-sm text-white fw-bold shadow-sm px-3" style="background: var(--dash-active); border-radius: 6px;" onclick="downloadReport('{{ report.name }}')">
+                            <i class="fa-solid fa-download me-1"></i> Download
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr id="emptyRow" style="display: none;">
+                    <td colspan="6" class="text-center p-4 text-muted">No reports found for this filter.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Toast Container for Notifications -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="reportToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage">
+        Report generated successfully.
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const generated = JSON.parse(localStorage.getItem('generatedReports') || '[]');
+        const tbody = document.getElementById('reportsTableBody');
+        
+        generated.forEach(report => {
+            const row = createReportRow(report.name, report.category, report.date);
+            tbody.insertBefore(row, tbody.firstChild);
+        });
+    });
+
+    function createReportRow(name, category, date) {
+        const tr = document.createElement('tr');
+        tr.className = 'report-row';
+        tr.dataset.category = category;
+        tr.innerHTML = `
+            <td class="px-4 py-3 fw-bold" style="color: var(--navy);">
+                <i class="fa-solid fa-file-pdf text-danger me-2"></i> ${name}
+            </td>
+            <td class="py-3">${category}</td>
+            <td class="py-3 text-muted">${date}</td>
+            <td class="py-3">
+                <span class="badge bg-success-subtle text-success rounded-pill px-3">Ready</span>
+            </td>
+            <td class="py-3 text-muted">1.5 MB</td>
+            <td class="px-4 py-3 text-end">
+                <button class="btn btn-sm text-white fw-bold shadow-sm px-3" style="background: var(--dash-active); border-radius: 6px;" onclick="downloadReport('${name}')">
+                    <i class="fa-solid fa-download me-1"></i> Download
+                </button>
+            </td>
+        `;
+        return tr;
+    }
+
+    function generateReport(btn, reportName) {
+        // Change button to loading state
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Generating...';
+        btn.disabled = true;
+        
+        // Map report to category
+        const categories = {
+            'Fleet Health': 'Operations',
+            'Driver Performance': 'Safety',
+            'Fuel & Expenses': 'Financial',
+            'Route Utilization': 'Operations'
+        };
+        const category = categories[reportName] || 'Operations';
+        
+        // Simulate API call delay
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Ready';
+            btn.classList.remove('btn-outline-secondary');
+            btn.classList.add('btn-success', 'text-white');
+            
+            // Show toast notification
+            document.getElementById('toastMessage').textContent = reportName + ' report has been generated successfully!';
+            const toast = new bootstrap.Toast(document.getElementById('reportToast'));
+            toast.show();
+            
+            // Generate current date
+            const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            // Add to table
+            const tbody = document.getElementById('reportsTableBody');
+            const newRow = createReportRow(reportName + ' (Generated)', category, dateStr);
+            tbody.insertBefore(newRow, tbody.firstChild);
+            
+            // Save to localStorage
+            let generated = JSON.parse(localStorage.getItem('generatedReports') || '[]');
+            generated.push({name: reportName + ' (Generated)', category: category, date: dateStr});
+            localStorage.setItem('generatedReports', JSON.stringify(generated));
+            
+            // Reset button after 3 seconds
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('btn-success', 'text-white');
+                btn.classList.add('btn-outline-secondary');
+            }, 3000);
+        }, 1500);
+    }
+    
+    function downloadReport(reportName) {
+        // Show a brief downloading toast
+        document.getElementById('toastMessage').textContent = 'Downloading ' + reportName + '...';
+        document.getElementById('reportToast').classList.replace('bg-success', 'bg-primary');
+        const toast = new bootstrap.Toast(document.getElementById('reportToast'));
+        toast.show();
+        
+        // Reset toast color
+        setTimeout(() => {
+            document.getElementById('reportToast').classList.replace('bg-primary', 'bg-success');
+        }, 3000);
+        
+        // Trigger actual download from the backend
+        window.location.href = `/dashboard/download-report/?name=${encodeURIComponent(reportName)}`;
+    }
+    
+    function filterReports(category) {
+        const rows = document.querySelectorAll('.report-row');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            if (category === 'all' || row.dataset.category === category) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        const emptyRow = document.getElementById('emptyRow');
+        if (emptyRow) {
+            emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+        }
+    }
+</script>
+{% endblock %}

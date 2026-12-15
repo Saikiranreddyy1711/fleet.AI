@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FleetAI | Intelligent Fleet Operations{% endblock %}
+
+{% block extra_css %}
+<!-- Add GSAP CSS & Portal styling -->
+<link rel="stylesheet" href="{% static 'css/portal-home.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- GSAP & Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{% static 'js/portal-scroll.js' %}"></script>
+
+<!-- Add custom class to body for this specific page style -->
+<script>document.body.classList.add('portal-home');</script>
+
+<!-- THE PINNED SCROLL STORY SECTION -->
+<section class="portal-story-section">
+    <!-- Hero World Image (Replacing SVG Portal) -->
+    <div id="hero-image" class="text-center" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; width: 100%; max-width: 900px;">
+        <img src="{% static 'images/mockups/image.png' %}" alt="Fleet World" style="width: 100%; height: auto; object-fit: contain;">
+    </div>
+
+    <!-- SCENE 0: HERO (Visible on Load) -->
+    <div class="hero-section">
+        <!-- Left Hero Text -->
+        <div class="hero-left">
+            <span class="badge bg-white text-dark rounded-pill px-3 py-2 mb-4 shadow-sm" style="border: 1px solid var(--clr-sand);">
+                <i class="fa-solid fa-sparkles text-coral me-2"></i> Generative AI–Powered Platform
+            </span>
+            <h1 class="hero-headline">
+                <span class="text-charcoal">Intelligent Decisions.</span><br>
+                <span class="text-charcoal">Smarter Operations.</span><br>
+                <span class="text-coral">Stronger</span> <span class="text-olive">Fleets.</span>
+            </h1>
+            <p class="hero-desc">
+                Harness the power of Generative AI, predictive analytics and real-time intelligence to optimize every mile of your fleet journey.
+            </p>
+            <div class="d-flex gap-3 align-items-center">
+                <button class="btn btn-primary-gradient shadow-lg px-4 py-2 rounded-pill">Explore Platform <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                <a href="#" class="btn btn-link text-muted text-decoration-none fw-bold">Watch Demo</a>
+            </div>
+            
+            <div class="mt-5 d-flex align-items-center gap-3">
+                <div class="avatar-group">
+                    <img src="https://i.pravatar.cc/100?img=3" class="rounded-circle border border-2 border-white" width="40" alt="Avatar">
+                    <img src="https://i.pravatar.cc/100?img=5" class="rounded-circle border border-2 border-white" width="40" style="margin-left: -15px;" alt="Avatar">
+                    <img src="https://i.pravatar.cc/100?img=8" class="rounded-circle border border-2 border-white" width="40" style="margin-left: -15px;" alt="Avatar">
+                </div>
+                <small class="text-muted fw-bold">Trusted by 1,500+ operators</small>
+            </div>
+        </div>
+
+        <!-- Center SVG Portal Area -->
+        <div class="hero-center">
+            <!-- This area remains empty, SVG is absolutely positioned behind -->
+        </div>
+
+        <!-- Right Floating KPI Cards -->
+        <div class="hero-right">
+            <div class="kpi-card shadow-sm border-0">
+                <div class="kpi-title"><i class="fa-solid fa-heart-pulse text-olive me-2"></i> Fleet Health</div>
+                <div class="kpi-value">92%</div>
+                <div class="kpi-sub text-success">Excellent</div>
+                <div class="sparkline bg-success" style="width: 92%;"></div>
+            </div>
+            
+            <div class="kpi-card shadow-sm border-0">
+                <div class="kpi-title"><i class="fa-solid fa-gas-pump text-coral me-2"></i> Fuel Saved (AI)</div>
+                <div class="kpi-value">12.4%</div>
+                <div class="kpi-sub text-muted">vs Last Month</div>
+                <div class="sparkline bg-danger" style="width: 65%;"></div>
+            </div>
+            
+            <div class="kpi-card shadow-sm border-0">
+                <div class="kpi-title"><i class="fa-solid fa-route text-powder-blue me-2"></i> On Time</div>
+                <div class="kpi-value">96.7%</div>
+                <div class="kpi-sub text-muted">This Month</div>
+                <div class="sparkline bg-info" style="width: 96%;"></div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <span class="d-block mb-1">Scroll to Explore</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </div>
+
+    <!-- LEFT TIMELINE -->
+    <div class="story-timeline">
+        <div class="timeline-item active" data-scene="1">
+            <div class="timeline-dot"></div>
+            <div class="timeline-text">01. Overview</div>
+        </div>
+        <div class="timeline-item" data-scene="2">
+            <div class="timeline-dot"></div>
+            <div class="timeline-text">02. Intelligence</div>
+        </div>
+        <div class="timeline-item" data-scene="3">
+            <div class="timeline-dot"></div>
+            <div class="timeline-text">03. Fleet Types</div>
+        </div>
+        <div class="timeline-item" data-scene="4">
+            <div class="timeline-dot"></div>
+            <div class="timeline-text">04. Automate</div>
+        </div>
+        <div class="timeline-item" data-scene="5">
+            <div class="timeline-dot"></div>
+            <div class="timeline-text">05. Security</div>
+        </div>
+    </div>
+
+    <!-- RIGHT PROGRESS DOTS -->
+    <div class="right-progress-dots">
+        <div class="progress-dot active" data-scene="1"></div>
+        <div class="progress-dot" data-scene="2"></div>
+        <div class="progress-dot" data-scene="3"></div>
+        <div class="progress-dot" data-scene="4"></div>
+        <div class="progress-dot" data-scene="5"></div>
+    </div>
+
+    <!-- INTERNAL SCENES (Shown by GSAP) -->
+    
+    <!-- Scene 01 -->
+    <div class="scene-container scene-01">
+        <div class="story-card text-center">
+            <span class="badge" style="background: var(--clr-sage); color: white;">01</span>
+            <h2 class="display-5 fw-bold mt-3 mb-4 text-charcoal">Complete Visibility.<br>Total Control.</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 600px;">Get real-time visibility into your entire fleet with live tracking, smart dashboards and actionable operational insights.</p>
+            
+            <div class="row mt-5">
+                <div class="col-3 border-end">
+                    <h3 class="fw-bold">1,248</h3>
+                    <small class="text-muted text-uppercase">Vehicles</small>
+                </div>
+                <div class="col-3 border-end">
+                    <h3 class="fw-bold">856</h3>
+                    <small class="text-muted text-uppercase">Drivers</small>
+                </div>
+                <div class="col-3 border-end">
+                    <h3 class="fw-bold">312</h3>
+                    <small class="text-muted text-uppercase">Active Trips</small>
+                </div>
+                <div class="col-3">
+                    <h3 class="fw-bold text-danger">27</h3>
+                    <small class="text-danger text-uppercase">Maintenance</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 02 -->
+    <div class="scene-container scene-02">
+        <div class="story-card">
+            <span class="badge" style="background: var(--clr-coral); color: white;">02</span>
+            <div class="row align-items-center mt-3">
+                <div class="col-md-6">
+                    <h2 class="display-5 fw-bold mb-4 text-charcoal">Predict. Optimize.<br>Perform.</h2>
+                    <p class="lead text-muted mb-4">FleetAI transforms operational data into predictive insights that help reduce risk, optimize fuel usage and improve fleet performance.</p>
+                    <button class="btn btn-primary-gradient rounded-pill px-4">Explore AI Insights <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                </div>
+                <div class="col-md-6 text-center">
+                    <i class="fa-solid fa-microchip fa-10x" style="color: var(--clr-coral); opacity: 0.8;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 03 -->
+    <div class="scene-container scene-03">
+        <div class="story-card text-center">
+            <span class="badge" style="background: var(--clr-orange); color: white;">03</span>
+            <h2 class="display-5 fw-bold mt-3 mb-4 text-charcoal">Every Fleet.<br>Every Need.</h2>
+            <p class="lead text-muted mx-auto mb-5">From light commercial vans to heavy construction equipment, we support all asset types.</p>
+            
+            <div class="d-flex justify-content-center gap-4 flex-wrap">
+                <div class="p-4 rounded-4" style="background: var(--clr-cream);">
+                    <i class="fa-solid fa-truck-pickup fa-3x mb-2 text-muted"></i>
+                    <h6 class="fw-bold">LCV</h6>
+                </div>
+                <div class="p-4 rounded-4" style="background: var(--clr-pale-sage);">
+                    <i class="fa-solid fa-truck-moving fa-3x mb-2 text-muted"></i>
+                    <h6 class="fw-bold">Heavy Truck</h6>
+                </div>
+                <div class="p-4 rounded-4" style="background: var(--clr-pale-blue);">
+                    <i class="fa-solid fa-bus fa-3x mb-2 text-muted"></i>
+                    <h6 class="fw-bold">Passenger</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 04 -->
+    <div class="scene-container scene-04">
+        <div class="story-card">
+            <span class="badge" style="background: var(--clr-powder-blue); color: white;">04</span>
+            <h2 class="display-5 fw-bold mt-3 mb-4 text-charcoal text-center">Automate & Save More</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mt-5 px-4 position-relative">
+                <!-- Line connecting nodes -->
+                <div class="position-absolute border-top border-2" style="top: 25px; left: 10%; right: 10%; z-index: 0; border-color: var(--clr-powder-blue) !important;"></div>
+                
+                <div class="text-center bg-white position-relative px-3" style="z-index: 1;">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center mb-2 mx-auto" style="width:50px; height:50px; background: var(--clr-powder-blue);">
+                        <i class="fa-solid fa-calendar"></i>
+                    </div>
+                    <span class="fw-bold small">PLAN</span>
+                </div>
+                <div class="text-center bg-white position-relative px-3" style="z-index: 1;">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center mb-2 mx-auto" style="width:50px; height:50px; background: var(--clr-powder-blue);">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <span class="fw-bold small">ASSIGN</span>
+                </div>
+                <div class="text-center bg-white position-relative px-3" style="z-index: 1;">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center mb-2 mx-auto" style="width:50px; height:50px; background: var(--clr-powder-blue);">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <span class="fw-bold small">MONITOR</span>
+                </div>
+                <div class="text-center bg-white position-relative px-3" style="z-index: 1;">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center mb-2 mx-auto" style="width:50px; height:50px; background: var(--clr-powder-blue);">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <span class="fw-bold small">OPTIMIZE</span>
+                </div>
+                <div class="text-center bg-white position-relative px-3" style="z-index: 1;">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center mb-2 mx-auto" style="width:50px; height:50px; background: var(--clr-powder-blue);">
+                        <i class="fa-solid fa-file-contract"></i>
+                    </div>
+                    <span class="fw-bold small">REPORT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scene 05 -->
+    <div class="scene-container scene-05">
+        <div class="story-card text-center">
+            <span class="badge" style="background: var(--clr-olive); color: white;">05</span>
+            <h2 class="display-5 fw-bold mt-3 mb-4 text-charcoal">Security You Can Trust.</h2>
+            <p class="lead text-muted mx-auto mb-5">Enterprise-grade encryption and RBAC to protect your operations.</p>
+            
+            <i class="fa-solid fa-shield-halved fa-6x text-olive mb-4"></i>
+            
+            <div class="d-flex justify-content-center gap-3">
+                <span class="badge rounded-pill bg-light text-dark px-3 py-2 border"><i class="fa-solid fa-lock text-success me-2"></i> Data Encryption</span>
+                <span class="badge rounded-pill bg-light text-dark px-3 py-2 border"><i class="fa-solid fa-server text-primary me-2"></i> Secure Cloud</span>
+                <span class="badge rounded-pill bg-light text-dark px-3 py-2 border"><i class="fa-solid fa-check-double text-info me-2"></i> Compliance</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- POST-PORTAL CONTENT -->
+<section class="post-portal-content">
+    
+    <!-- Live Metrics Strip -->
+    <div class="metric-strip text-center">
+        <div class="container">
+            <div class="row">
+                <div class="col"><h2 class="fw-bold text-white mb-0">1,248</h2><span class="text-white-50 text-uppercase small">Total Vehicles</span></div>
+                <div class="col"><h2 class="fw-bold text-white mb-0">856</h2><span class="text-white-50 text-uppercase small">Drivers</span></div>
+                <div class="col"><h2 class="fw-bold text-white mb-0">312</h2><span class="text-white-50 text-uppercase small">Active Trips</span></div>
+                <div class="col"><h2 class="fw-bold text-white mb-0">12.4%</h2><span class="text-white-50 text-uppercase small">Fuel Saved (AI)</span></div>
+                <div class="col"><h2 class="fw-bold text-white mb-0">98.6%</h2><span class="text-white-50 text-uppercase small">Reliability</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Feature Bento Section -->
+    <div class="container bento-section">
+        <h2 class="display-4 fw-bold text-center mb-5" style="color: var(--clr-charcoal);">One Intelligence Layer.<br>Every Fleet Decision.</h2>
+        
+        <div class="row g-4">
+            <!-- Predictive Maintenance -->
+            <div class="col-lg-8">
+                <div class="bento-card" style="background: var(--clr-pale-sage);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-danger rounded-pill px-3 py-2 mb-3">High Risk - 8 Vehicles</span>
+                            <h3 class="fw-bold">Predictive Maintenance</h3>
+                            <p class="text-muted">AI Maintenance Scheduling identifies failures before they happen.</p>
+                        </div>
+                        <i class="fa-solid fa-wrench fa-3x text-olive opacity-50"></i>
+                    </div>
+                    <button class="btn btn-outline-dark rounded-pill mt-4">View Intelligence</button>
+                </div>
+            </div>
+            
+            <!-- Fuel -->
+            <div class="col-lg-4">
+                <div class="bento-card" style="background: var(--clr-cream);">
+                    <i class="fa-solid fa-gas-pump fa-3x mb-3" style="color: var(--clr-orange);"></i>
+                    <h4 class="fw-bold">Fuel Optimization</h4>
+                    <p class="text-muted small">Analyze burn rates and reduce idle time automatically.</p>
+                </div>
+            </div>
+
+            <!-- AI Chat -->
+            <div class="col-lg-12">
+                <div class="bento-card" style="background: var(--clr-secondary); border: 1px solid rgba(0,0,0,0.05);">
+                    <div class="row align-items-center">
+                        <div class="col-md-5">
+                            <h3 class="fw-bold">Ask Your Fleet.</h3>
+                            <p class="text-muted">Conversational intelligence powered by Hugging Face Generative AI.</p>
+                            <button class="btn btn-primary-gradient rounded-pill mt-3">Try Fleet AI</button>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="bg-white p-4 rounded-4 shadow-sm">
+                                <p class="mb-2"><strong class="text-muted">You:</strong> Which vehicles need maintenance this week?</p>
+                                <hr>
+                                <p class="mb-0"><strong class="text-coral">FleetAI:</strong> 8 vehicles require attention. FL-102 and FL-218 have the highest predicted maintenance risk based on recent sensor data.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fleet Types Showcase -->
+    <div class="container py-5" style="margin-top: 6rem;">
+        <h3 class="text-center fw-bold mb-5" style="color: var(--clr-charcoal);">Fleet Types We Support</h3>
+        <div class="d-flex flex-wrap justify-content-center gap-4">
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-car text-muted"></i></div>
+                <span class="small fw-bold">Cars</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-car-side text-muted"></i></div>
+                <span class="small fw-bold">SUVs</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-truck-pickup text-muted"></i></div>
+                <span class="small fw-bold">Pickups</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-shuttle-van text-muted"></i></div>
+                <span class="small fw-bold">Vans</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-truck text-muted"></i></div>
+                <span class="small fw-bold">Mini Trucks</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-truck-moving text-muted"></i></div>
+                <span class="small fw-bold">Trucks</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-trailer text-muted"></i></div>
+                <span class="small fw-bold">Trailers</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-bus text-muted"></i></div>
+                <span class="small fw-bold">Buses</span>
+            </div>
+            <div class="fleet-showcase-item text-center">
+                <div class="icon-circle bg-white shadow-sm mb-3 mx-auto"><i class="fa-solid fa-tractor text-muted"></i></div>
+                <span class="small fw-bold">Agriculture</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final CTA -->
+    <div class="py-5 text-center" style="background: var(--clr-cream); margin-top: 5rem;">
+        <div class="container py-5">
+            <h2 class="display-4 fw-bold mb-4" style="color: var(--clr-charcoal);">Ready to Transform<br>Your Fleet?</h2>
+            <p class="lead text-muted mb-5 mx-auto" style="max-width: 600px;">
+                Turn fleet data into smarter decisions with Generative AI-powered operational intelligence.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary-gradient rounded-pill px-5 py-3 shadow-lg fs-5">Get Started <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                <a href="#" class="btn btn-outline-dark rounded-pill px-5 py-3 fs-5">Explore AI Platform</a>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+
+{% endblock %}

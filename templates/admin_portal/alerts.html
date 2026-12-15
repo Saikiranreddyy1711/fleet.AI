@@ -1,0 +1,89 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}System Alerts{% endblock %}
+{% block portal_subtitle %}Manage notifications, thresholds, and automated triggers{% endblock %}
+
+{% block portal_content %}
+<style>
+    .alert-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .alert-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+    .icon-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="stat-card p-0 overflow-hidden border-0 bg-transparent shadow-none">
+    <div class="d-flex justify-content-between align-items-center mb-4 px-1">
+        <h5 class="fw-bold mb-0 text-dark">Active Alerts</h5>
+        <button class="btn btn-sm btn-light text-secondary rounded-pill px-3 shadow-sm border"><i class="fa-solid fa-check-double me-2"></i>Mark All Read</button>
+    </div>
+    
+    <div class="d-flex flex-column gap-3">
+        <!-- Critical Alert -->
+        <div class="alert-card bg-white p-4 rounded-4 shadow-sm border-start border-danger border-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 end-0 p-3">
+                <small class="text-muted fw-bold">10 mins ago</small>
+            </div>
+            <div class="d-flex gap-3">
+                <div class="icon-circle bg-danger bg-opacity-10 text-danger">
+                    <i class="fa-solid fa-temperature-arrow-up fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1 fw-bold text-danger">High Engine Temp (Critical)</h6>
+                    <p class="mb-2 text-dark small fw-medium">Vehicle ID: TX-992. Engine temperature exceeded 220°F for over 5 minutes.</p>
+                    <div class="d-inline-flex align-items-center px-2 py-1 rounded bg-danger bg-opacity-10 text-danger" style="font-size: 0.75rem; font-weight: 600;">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> Action required immediately to prevent engine failure.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Warning Alert -->
+        <div class="alert-card bg-white p-4 rounded-4 shadow-sm border-start border-warning border-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 end-0 p-3">
+                <small class="text-muted fw-bold">2 hours ago</small>
+            </div>
+            <div class="d-flex gap-3">
+                <div class="icon-circle bg-warning bg-opacity-10 text-warning">
+                    <i class="fa-solid fa-id-card fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1 fw-bold text-dark">Document Expiring Soon</h6>
+                    <p class="mb-2 text-muted small">Driver License for <span class="text-dark fw-medium">Michael Scott</span> expires in 14 days.</p>
+                    <div class="d-inline-flex align-items-center px-2 py-1 rounded bg-light text-secondary" style="font-size: 0.75rem; font-weight: 500;">
+                        <i class="fa-solid fa-paper-plane me-1"></i> Automated reminder sent to driver.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info Alert -->
+        <div class="alert-card bg-white p-4 rounded-4 shadow-sm border-start border-info border-4 position-relative overflow-hidden">
+            <div class="position-absolute top-0 end-0 p-3">
+                <small class="text-muted fw-bold">Yesterday, 4:30 PM</small>
+            </div>
+            <div class="d-flex gap-3">
+                <div class="icon-circle bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-map-location-dot fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="mb-1 fw-bold text-dark">Geo-fence Breach</h6>
+                    <p class="mb-0 text-muted small">Vehicle <span class="text-dark fw-medium">NY-123</span> exited authorized delivery zone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

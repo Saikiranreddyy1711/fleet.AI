@@ -1,0 +1,50 @@
+:root {
+    /* Fleet Color System */
+    --clr-navy: #16324F;
+    --clr-asphalt: #283845;
+    --clr-cyan: #39C0ED;
+    --clr-orange: #F97316;
+    --clr-green: #22C55E;
+    --clr-yellow: #FACC15;
+    --clr-gray: #6B7280;
+    --clr-silver: #E5E7EB;
+    --clr-white: #F7FAFC;
+    --clr-red: #EF4444;
+
+    /* Gradients */
+    --grad-fleet: linear-gradient(135deg, #16324F 0%, #2A4D69 100%);
+    --grad-fuel: linear-gradient(135deg, #22C55E 0%, #84CC16 100%);
+    --grad-route: linear-gradient(135deg, #39C0ED 0%, #2563EB 100%);
+    --grad-warning: linear-gradient(135deg, #FACC15 0%, #F97316 100%);
+    --grad-maintenance: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+    
+    /* Typography */
+    --font-primary: 'Inter', sans-serif;
+    --font-heading: 'Outfit', sans-serif;
+
+    /* Spacing */
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 4rem;
+    --spacing-xxl: 8rem;
+
+    /* Borders & Shadows */
+    --radius-card: 22px;
+    --radius-btn: 12px;
+    --shadow-soft: 0 10px 30px rgba(22, 50, 79, 0.08);
+    --shadow-float: 0 20px 40px rgba(22, 50, 79, 0.12);
+    --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+
+    /* Glassmorphism */
+    --glass-bg: rgba(247, 250, 252, 0.7);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.4);
+    --glass-blur: blur(16px);
+    
+    --glass-dark-bg: rgba(40, 56, 69, 0.6);
+    --glass-dark-border: 1px solid rgba(255, 255, 255, 0.1);
+
+    /* Transitions */
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.26, 1.55);
+}

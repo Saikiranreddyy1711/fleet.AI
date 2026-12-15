@@ -1,0 +1,452 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Alerts & Notifications | Fleet Operations{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    /* Main Layout */
+    .alerts-container {
+        max-width: 1300px;
+        margin: 0 auto;
+    }
+    
+    /* Top Summary Cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .summary-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 1.8rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 180px;
+        transition: transform 0.2s;
+    }
+    .summary-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    }
+    
+    .summary-bg-wave {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60%;
+        object-fit: cover;
+        opacity: 0.6;
+        z-index: 0;
+    }
+    
+    .summary-icon-3d {
+        position: absolute;
+        top: 2rem;
+        right: 1.5rem;
+        height: 85px;
+        width: 85px;
+        object-fit: contain;
+        z-index: 1;
+        mix-blend-mode: multiply; /* Removes white bg from AI generated icons */
+    }
+    
+    .summary-content {
+        position: relative;
+        z-index: 10;
+        max-width: 60%;
+    }
+    
+    .summary-num {
+        font-size: 3rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.2rem;
+    }
+    .summary-title {
+        font-weight: 800;
+        font-size: 1.05rem;
+        margin-bottom: 0.3rem;
+    }
+    .summary-desc {
+        color: #64748b;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    
+    .summary-btn {
+        position: relative;
+        z-index: 10;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border: none;
+        margin-top: 1rem;
+        cursor: pointer;
+    }
+    
+    /* Red Card Colors */
+    .card-red { border-color: #fca5a5; }
+    .card-red .summary-num, .card-red .summary-title { color: #ef4444; }
+    .card-red .summary-btn { background: #fca5a5; }
+    
+    /* Yellow Card Colors */
+    .card-yellow { border-color: #fcd34d; }
+    .card-yellow .summary-num, .card-yellow .summary-title { color: #f59e0b; }
+    .card-yellow .summary-btn { background: #fcd34d; }
+    
+    /* Blue Card Colors */
+    .card-blue { border-color: #93c5fd; }
+    .card-blue .summary-num, .card-blue .summary-title { color: #3b82f6; }
+    .card-blue .summary-btn { background: #93c5fd; }
+    
+    
+    /* Main Inbox Container */
+    .inbox-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.02);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+    
+    .inbox-header {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .inbox-title {
+        color: #1a365d;
+        font-weight: 800;
+        font-size: 1.3rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    .inbox-header-actions .btn-outline {
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #64748b;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        margin-left: 0.5rem;
+    }
+    
+    /* Custom Tabs */
+    .inbox-tabs {
+        display: flex;
+        padding: 0 2rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .inbox-tab {
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #94a3b8;
+        cursor: pointer;
+        position: relative;
+    }
+    .inbox-tab.active {
+        color: #6a7c5c; /* Olive green */
+    }
+    .inbox-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #6a7c5c;
+        border-radius: 3px 3px 0 0;
+    }
+    .tab-red { color: #ef4444 !important; }
+    .tab-yellow { color: #f59e0b !important; }
+    .tab-blue { color: #3b82f6 !important; }
+    
+    /* Alert Rows */
+    .alert-row {
+        display: flex;
+        align-items: flex-start;
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        position: relative;
+        background: #ffffff;
+    }
+    .alert-row:last-child {
+        border-bottom: none;
+    }
+    .alert-strip {
+        position: absolute;
+        left: 0;
+        top: 1rem;
+        bottom: 1rem;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+    }
+    
+    .alert-row.critical .alert-strip { background: #ef4444; }
+    .alert-row.warning .alert-strip { background: #f59e0b; }
+    
+    .alert-icon-circle {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+    }
+    .alert-row.critical .alert-icon-circle { background: #fee2e2; color: #ef4444; }
+    .alert-row.warning .alert-icon-circle { background: #fef3c7; color: #f59e0b; }
+    
+    .alert-content {
+        flex: 1;
+    }
+    .alert-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+    .alert-row.critical .alert-badge { background: #fee2e2; color: #ef4444; }
+    .alert-row.warning .alert-badge { background: #ffedd5; color: #f97316; }
+    
+    .alert-title {
+        color: #1e293b;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+    }
+    .alert-desc {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+    .alert-meta {
+        display: flex;
+        align-items: center;
+        color: #94a3b8;
+        font-size: 0.8rem;
+    }
+    .meta-tag {
+        background: #f1f5f9;
+        color: #ef4444;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-left: 1rem;
+    }
+    .alert-row.warning .meta-tag { color: #f59e0b; background: #fffbeb; }
+    
+    .alert-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: space-between;
+        min-height: 85px;
+    }
+    .alert-time {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+    }
+    .btn-ack {
+        background: #6a7c5c;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-ack:hover {
+        background: #5a6a4d;
+        transform: translateY(-1px);
+    }
+    
+    /* Footer Banner */
+    .footer-banner {
+        background: #f0f7f2;
+        border-radius: 20px;
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    .footer-icon-circle {
+        width: 45px;
+        height: 45px;
+        background: #6a7c5c;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+    }
+    .footer-title {
+        color: #1a365d;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 0.2rem;
+    }
+    .footer-desc {
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+    .footer-illustration {
+        position: absolute;
+        right: 1rem;
+        bottom: -1rem;
+        height: 140px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+    }
+
+</style>
+
+<div class="alerts-container">
+    
+    <!-- Top Summary Cards -->
+    <div class="summary-grid">
+        <!-- Critical -->
+        <div class="summary-card card-red">
+            <img src="{% static 'images/alert_bg_red_1786438673264.png' %}" class="summary-bg-wave" alt="Red Wave">
+            <img src="{% static 'images/alert_icon_critical_1786438795249.png' %}" class="summary-icon-3d" alt="Critical Icon">
+            <div class="summary-content">
+                <div class="summary-num">1</div>
+                <div class="summary-title">Critical Alerts</div>
+                <div class="summary-desc">Requires immediate attention</div>
+            </div>
+            <button class="summary-btn"><i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i></button>
+        </div>
+        
+        <!-- Warnings -->
+        <div class="summary-card card-yellow">
+            <img src="{% static 'images/alert_bg_yellow_1786439147781.png' %}" class="summary-bg-wave" alt="Yellow Wave">
+            <img src="{% static 'images/alert_icon_warning_1786439357018.png' %}" class="summary-icon-3d" alt="Warning Icon">
+            <div class="summary-content">
+                <div class="summary-num">2</div>
+                <div class="summary-title">Warnings</div>
+                <div class="summary-desc">Needs attention soon, plan ahead</div>
+            </div>
+            <button class="summary-btn"><i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i></button>
+        </div>
+        
+        <!-- Info -->
+        <div class="summary-card card-blue">
+            <img src="{% static 'images/alert_bg_blue_1786439374508.png' %}" class="summary-bg-wave" alt="Blue Wave">
+            <img src="{% static 'images/alert_icon_info_1786439390865.png' %}" class="summary-icon-3d" alt="Info Icon">
+            <div class="summary-content">
+                <div class="summary-num">1</div>
+                <div class="summary-title">Info Updates</div>
+                <div class="summary-desc">Important information and updates</div>
+            </div>
+            <button class="summary-btn"><i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i></button>
+        </div>
+    </div>
+    
+    <!-- Main Inbox Section -->
+    <div class="inbox-card">
+        <div class="inbox-header">
+            <h4 class="inbox-title"><i class="fa-regular fa-bell me-3" style="color: #1a365d;"></i> Alert Inbox</h4>
+            <div class="inbox-header-actions">
+                <button class="btn-outline"><i class="fa-solid fa-filter me-2"></i> All Alerts <i class="fa-solid fa-chevron-down ms-2" style="font-size: 0.7rem;"></i></button>
+                <button class="btn-outline">Mark All as Read</button>
+            </div>
+        </div>
+        
+        <div class="inbox-tabs">
+            <div class="inbox-tab active">All</div>
+            <div class="inbox-tab tab-red">Critical (1)</div>
+            <div class="inbox-tab tab-yellow">Warnings (2)</div>
+            <div class="inbox-tab tab-blue">Info (1)</div>
+        </div>
+        
+        <!-- Alerts List -->
+        <div>
+            <!-- Critical Row -->
+            <div class="alert-row critical">
+                <div class="alert-strip"></div>
+                <div class="alert-icon-circle"><i class="fa-solid fa-gas-pump"></i></div>
+                <div class="alert-content">
+                    <div class="alert-badge">CRITICAL</div>
+                    <div class="alert-title">High Fuel Consumption</div>
+                    <div class="alert-desc">Fleet average fuel consumption is 15% higher than normal for this time of year.</div>
+                    <div class="alert-meta">
+                        <i class="fa-regular fa-calendar me-2"></i> Today, 09:30 AM <span class="mx-2">•</span> <i class="fa-solid fa-truck me-2"></i> 8 Vehicles Affected <span class="meta-tag" style="background:#fee2e2; color:#ef4444;">Fuel Management</span>
+                    </div>
+                </div>
+                <div class="alert-actions">
+                    <div class="alert-time">3 hours ago <i class="fa-solid fa-ellipsis-vertical ms-3"></i></div>
+                    <button class="btn-ack" onclick="this.innerHTML='<i class=\'fa-solid fa-check me-2\'></i>Acknowledged'; this.style.opacity='0.7';"><i class="fa-solid fa-check me-2"></i>Acknowledge</button>
+                </div>
+            </div>
+            
+            <!-- Warning Row -->
+            <div class="alert-row warning">
+                <div class="alert-strip"></div>
+                <div class="alert-icon-circle"><i class="fa-solid fa-wrench"></i></div>
+                <div class="alert-content">
+                    <div class="alert-badge">WARNING</div>
+                    <div class="alert-title">Upcoming Maintenance</div>
+                    <div class="alert-desc">5 vehicles are scheduled for routine maintenance next week.</div>
+                    <div class="alert-meta">
+                        <i class="fa-regular fa-calendar me-2"></i> May 23, 2025, 10:15 AM <span class="mx-2">•</span> <i class="fa-solid fa-truck me-2"></i> 5 Vehicles <span class="meta-tag">Maintenance</span>
+                    </div>
+                </div>
+                <div class="alert-actions">
+                    <div class="alert-time">1 day ago <i class="fa-solid fa-ellipsis-vertical ms-3"></i></div>
+                    <button class="btn-ack" onclick="this.innerHTML='<i class=\'fa-solid fa-check me-2\'></i>Acknowledged'; this.style.opacity='0.7';"><i class="fa-solid fa-check me-2"></i>Acknowledge</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Footer Banner -->
+    <div class="footer-banner">
+        <div class="d-flex align-items-center">
+            <div class="footer-icon-circle">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <div class="footer-title">Stay informed, stay ahead!</div>
+                <div class="footer-desc">Timely alerts help you prevent issues, reduce downtime, and keep your fleet running smoothly.</div>
+            </div>
+        </div>
+        <img src="{% static 'images/alert_footer_illustration_1786439408609.png' %}" class="footer-illustration" alt="Alerts Illustration">
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Portal Login | Fleet AI{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        background-color: #FAF7F2;
+    }
+    
+    .admin-auth-section {
+        min-height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background-image: url('{% static "images/admin_bg.png" %}');
+        background-size: cover;
+        background-position: center;
+    }
+
+    .admin-auth-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(250, 247, 242, 0.4);
+        backdrop-filter: blur(2px);
+        z-index: 1;
+    }
+
+    .secure-badge-float {
+        position: absolute;
+        left: 4rem;
+        top: 30%;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        z-index: 2;
+        max-width: 250px;
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .admin-login-card {
+        background: rgba(253, 251, 247, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 2.5rem 3rem;
+        width: 100%;
+        max-width: 440px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.15), inset 0 0 0 1px rgba(255,255,255,0.5);
+        position: relative;
+        z-index: 2;
+        margin-bottom: 6rem;
+    }
+
+    .admin-header-icon {
+        width: 70px;
+        height: 70px;
+        background: #f1ebd9;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        border: 2px solid #e5dbcc;
+        box-shadow: 0 0 20px rgba(107, 142, 35, 0.2);
+    }
+    
+    .admin-header-icon i {
+        color: var(--sage, #6b8e23);
+        font-size: 2rem;
+    }
+
+    .admin-form-input {
+        background-color: #f1ebd9 !important;
+        border: 1px solid #e5dbcc !important;
+        border-radius: 8px !important;
+        padding: 0.75rem 1rem 0.75rem 2.5rem !important;
+        color: var(--navy) !important;
+        font-weight: 500;
+    }
+    
+    .admin-input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #7b8377;
+        z-index: 10;
+    }
+
+    .btn-admin-login {
+        background: linear-gradient(135deg, #4b6319 0%, #6b8e23 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(107, 142, 35, 0.3);
+    }
+
+    .btn-admin-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(107, 142, 35, 0.4);
+    }
+
+    .btn-user-login {
+        background: transparent;
+        border: 1px solid #d5c8b5;
+        border-radius: 8px;
+        color: var(--navy);
+        font-weight: 600;
+        padding: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-user-login:hover {
+        background: #f1ebd9;
+    }
+
+    .features-bar {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: 100px;
+        padding: 1rem 3rem;
+        display: flex;
+        gap: 3rem;
+        z-index: 2;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 1px solid rgba(255,255,255,0.6);
+        width: max-content;
+    }
+
+    .feature-badge {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .feature-badge-icon {
+        color: var(--sage, #6b8e23);
+        font-size: 1.5rem;
+    }
+
+    @media (max-width: 1200px) {
+        .features-bar {
+            width: 90%;
+            border-radius: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+        .secure-badge-float {
+            display: none;
+        }
+    }
+</style>
+
+<section class="admin-auth-section">
+    <!-- Floating Badge (Left) -->
+    <div class="secure-badge-float d-none d-xl-block" data-aos="fade-right">
+        <div class="d-flex align-items-center mb-2">
+            <i class="fa-solid fa-shield-check fs-4 me-2" style="color: var(--sage);"></i>
+            <h6 class="mb-0 fw-bold" style="color: var(--navy);">Secure Access</h6>
+        </div>
+        <p class="text-muted mb-0 small" style="line-height: 1.4;">Protected admin portal for fleet management system</p>
+    </div>
+
+    <!-- Main Login Card -->
+    <div class="admin-login-card" data-aos="zoom-in">
+        <div class="text-center mb-3">
+            <div class="admin-header-icon mb-3">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div class="d-flex align-items-center justify-content-center mb-1">
+                <div style="height: 1px; width: 30px; background: #d5c8b5; margin-right: 10px;"></div>
+                <h2 class="fw-bold mb-0" style="color: var(--navy);">Admin Portal</h2>
+                <div style="height: 1px; width: 30px; background: #d5c8b5; margin-left: 10px;"></div>
+            </div>
+            <p class="text-muted mt-1">Authorized personnel only</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert" style="border-radius: 8px;">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post" action="{% url 'accounts:admin_login' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="username" class="form-label fw-bold" style="color: var(--navy); font-size: 0.9rem;">Admin Username</label>
+                <div class="position-relative">
+                    <i class="fa-regular fa-user admin-input-icon"></i>
+                    <input type="text" name="username" class="form-control admin-form-input" id="username" placeholder="admin" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="password" class="form-label fw-bold mb-0" style="color: var(--navy); font-size: 0.9rem;">Password</label>
+                    <a href="{% url 'accounts:forgot_password' %}" class="text-decoration-none small text-muted">Forgot Password?</a>
+                </div>
+                <div class="position-relative">
+                    <i class="fa-solid fa-lock admin-input-icon"></i>
+                    <input type="password" name="password" class="form-control admin-form-input pe-5" id="password" placeholder="••••••••" required>
+                    <button class="btn border-0 position-absolute end-0 top-50 translate-middle-y" type="button" id="togglePassword" style="z-index: 10;">
+                        <i class="fa-regular fa-eye text-muted"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-admin-login w-100 d-flex justify-content-center align-items-center">
+                <i class="fa-solid fa-shield-halved me-2"></i> Login to Portal
+            </button>
+        </form>
+        
+        <div class="d-flex align-items-center my-3">
+            <hr class="flex-grow-1" style="border-color: #d5c8b5;">
+            <span class="mx-3 text-muted small" style="background: #FAF7F2; border: 1px solid #d5c8b5; padding: 2px 8px; border-radius: 20px;">OR</span>
+            <hr class="flex-grow-1" style="border-color: #d5c8b5;">
+        </div>
+        
+        <a href="{% url 'accounts:login' %}" class="btn btn-user-login w-100 d-flex justify-content-center align-items-center text-decoration-none">
+            <i class="fa-regular fa-user me-2"></i> Back to User Login
+        </a>
+    </div>
+
+    <!-- Bottom Features Bar -->
+    <div class="features-bar" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-badge">
+            <i class="fa-solid fa-shield-halved feature-badge-icon"></i>
+            <div>
+                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.9rem;">Data Security</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">Enterprise grade<br>data protection</small>
+            </div>
+        </div>
+        <div class="feature-badge">
+            <i class="fa-solid fa-globe feature-badge-icon"></i>
+            <div>
+                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.9rem;">24/7 Monitoring</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">Real-time fleet<br>monitoring system</small>
+            </div>
+        </div>
+        <div class="feature-badge">
+            <i class="fa-solid fa-chart-line feature-badge-icon"></i>
+            <div>
+                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.9rem;">Smart Analytics</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">AI-powered insights<br>and reporting</small>
+            </div>
+        </div>
+        <div class="feature-badge">
+            <i class="fa-solid fa-lock feature-badge-icon"></i>
+            <div>
+                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.9rem;">Access Control</h6>
+                <small class="text-muted" style="font-size: 0.75rem;">Role-based secure<br>access management</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const password = document.getElementById('password');
+        const icon = this.querySelector('i');
+        if (password.type === 'password') {
+            password.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            password.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+</script>
+{% endblock %}

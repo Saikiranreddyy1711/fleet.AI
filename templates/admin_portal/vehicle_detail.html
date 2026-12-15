@@ -1,0 +1,131 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}Vehicle Details{% endblock %}
+{% block portal_subtitle %}{{ vehicle.registration_number }} - {{ vehicle.manufacturer }} {{ vehicle.model }}{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Vehicle Specs</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Status</span>
+                    <span class="badge {% if vehicle.status == 'Available' %}bg-success{% elif vehicle.status == 'On Trip' %}bg-primary{% elif vehicle.status == 'Maintenance' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ vehicle.status }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">VIN</span>
+                    <span class="fw-bold">{{ vehicle.vin }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Type / Category</span>
+                    <span class="fw-bold">{{ vehicle.get_vehicle_type_display }} / {{ vehicle.get_category_display }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Year</span>
+                    <span class="fw-bold">{{ vehicle.manufacturing_year }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Fuel / Transmission</span>
+                    <span class="fw-bold">{{ vehicle.get_fuel_type_display }} / {{ vehicle.get_transmission_display }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Odometer</span>
+                    <span class="fw-bold">{{ vehicle.current_mileage|default:0 }} mi</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+                    <span class="text-muted">Health Score</span>
+                    <span class="fw-bold text-success">{{ vehicle.fleet_health_score }}/100</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Recent Trips</h5>
+            {% if trips %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="border-0 rounded-start">Route</th>
+                            <th class="border-0">Driver</th>
+                            <th class="border-0">Departure</th>
+                            <th class="border-0">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trip in trips %}
+                        <tr>
+                            <td>{{ trip.route.start_location }} <i class="fa-solid fa-arrow-right mx-1 text-muted"></i> {{ trip.route.end_location }}</td>
+                            <td>{{ trip.driver.user.get_full_name|default:"Unassigned" }}</td>
+                            <td>{{ trip.scheduled_departure|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <span class="badge {% if trip.status == 'Completed' %}bg-success{% elif trip.status == 'In Transit' %}bg-primary{% elif trip.status == 'Scheduled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                                    {{ trip.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No trips recorded for this vehicle.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Recent Maintenance Logs</h5>
+            {% if maintenance_records %}
+            <div class="list-group list-group-flush">
+                {% for record in maintenance_records %}
+                <div class="list-group-item bg-transparent px-0 py-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold mb-0">{{ record.service_type }}</h6>
+                        <span class="badge {% if record.status == 'Completed' %}bg-success{% elif record.status == 'Scheduled' %}bg-info{% else %}bg-warning text-dark{% endif %}">{{ record.status }}</span>
+                    </div>
+                    <p class="small text-muted mb-1">{{ record.description }}</p>
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-muted"><i class="fa-regular fa-calendar me-1"></i>{{ record.scheduled_date|date:"M d, Y" }}</span>
+                        <span class="fw-bold text-danger">${{ record.cost }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No maintenance records found.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Recent Fuel Logs</h5>
+            {% if fuel_records %}
+            <div class="list-group list-group-flush">
+                {% for log in fuel_records %}
+                <div class="list-group-item bg-transparent px-0 py-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold mb-0">{{ log.gallons }} Gallons</h6>
+                        <span class="fw-bold text-danger">${{ log.total_cost }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>{{ log.location }}</span>
+                        <span class="text-muted"><i class="fa-regular fa-calendar me-1"></i>{{ log.date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No fuel logs found.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

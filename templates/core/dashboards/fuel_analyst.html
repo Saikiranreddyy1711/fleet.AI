@@ -1,0 +1,237 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+
+{% block sidebar_links %}
+<li class="nav-item">
+    <a href="#" class="nav-link active fw-medium d-flex align-items-center gap-3 rounded" style="background: var(--clr-navy); color: white;">
+        <i class="fa-solid fa-chart-pie"></i> Consumption
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-receipt"></i> Fuel Records
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-ranking-star"></i> Efficiency Rank
+    </a>
+</li>
+{% endblock %}
+
+{% block dashboard_title %}Fuel Analyst Dashboard{% endblock %}
+{% block dashboard_subtitle %}Fuel cost and efficiency tracking{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-money-bill-trend-up' value=total_fuel_cost label='Monthly Fuel Cost' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-leaf' value=avg_efficiency label='Fleet Avg Efficiency' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-triangle-exclamation' value=anomalies_detected label='Anomalies Detected' %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Fuel Consumption Trend</h5>
+            <div class="bg-light rounded p-3" style="height: 300px; border: 1px solid var(--clr-silver); position: relative;">
+                <canvas id="fuelTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100 bg-white">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Efficiency Leaders</h5>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                    <h6 class="mb-0 fw-bold">V-102 <span class="badge bg-success ms-2">1st</span></h6>
+                    <small class="text-muted">Jane Doe</small>
+                </div>
+                <h5 class="mb-0 fw-bold text-success">9.2 MPG</h5>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                    <h6 class="mb-0 fw-bold">V-405 <span class="badge bg-secondary ms-2">2nd</span></h6>
+                    <small class="text-muted">Mike Smith</small>
+                </div>
+                <h5 class="mb-0 fw-bold text-success">8.9 MPG</h5>
+            </div>
+            
+            <button class="btn btn-sm btn-outline-secondary w-100 mt-2" data-bs-toggle="modal" data-bs-target="#fullRankingModal">View Full Ranking</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Fuel Spend by Vehicle Type</h5>
+            <div class="bg-light rounded p-3" style="height: 300px; border: 1px solid var(--clr-silver); position: relative;">
+                <canvas id="fuelTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100 bg-white">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Monthly Anomalies</h5>
+            <div class="bg-light rounded p-3" style="height: 300px; border: 1px solid var(--clr-silver); position: relative;">
+                <canvas id="anomaliesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_modals %}
+<!-- Full Ranking Modal -->
+<div class="modal fade" id="fullRankingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" style="color: var(--navy);">Fleet Efficiency Ranking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-bold">V-102 <span class="badge bg-success ms-2">1st</span></h6>
+                        <small class="text-muted">Jane Doe</small>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-success">9.2 MPG</h5>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-bold">V-405 <span class="badge bg-secondary ms-2">2nd</span></h6>
+                        <small class="text-muted">Mike Smith</small>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-success">8.9 MPG</h5>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-bold">V-888 <span class="badge bg-secondary ms-2">3rd</span></h6>
+                        <small class="text-muted">Sarah Jenkins</small>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-success">8.5 MPG</h5>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-bold">V-301 <span class="badge bg-secondary ms-2">4th</span></h6>
+                        <small class="text-muted">David Lee</small>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-success">8.2 MPG</h5>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-bold">V-202 <span class="badge bg-danger ms-2">5th</span></h6>
+                        <small class="text-muted">Tom Wilson</small>
+                    </div>
+                    <h5 class="mb-0 fw-bold text-danger">6.4 MPG</h5>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary btn-sm fw-bold w-100" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Fuel Trend Line Chart
+    const trendCtx = document.getElementById('fuelTrendChart').getContext('2d');
+    let gradient = trendCtx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(49, 130, 206, 0.5)'); 
+    gradient.addColorStop(1, 'rgba(49, 130, 206, 0.0)');
+    
+    new Chart(trendCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Fuel Consumption (Liters)',
+                data: [120, 190, 150, 170, 210, 140, 165],
+                borderColor: '#3182ce',
+                backgroundColor: gradient,
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#3182ce',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false } },
+                x: { grid: { display: false, drawBorder: false } }
+            },
+            interaction: { intersect: false, mode: 'index' }
+        }
+    });
+
+    // 2. Fuel Spend by Type Doughnut Chart
+    const typeCtx = document.getElementById('fuelTypeChart').getContext('2d');
+    new Chart(typeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Heavy Duty', 'Medium Duty', 'Light Duty', 'Vans'],
+            datasets: [{
+                data: [45, 25, 20, 10],
+                backgroundColor: ['#1e3a8a', '#3182ce', '#63b3ed', '#bee3f8'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            },
+            cutout: '70%'
+        }
+    });
+
+    // 3. Monthly Anomalies Bar Chart
+    const anomalyCtx = document.getElementById('anomaliesChart').getContext('2d');
+    new Chart(anomalyCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Efficiency Drops',
+                data: [1, 0, 2, 0],
+                backgroundColor: '#f56565',
+                borderRadius: 4
+            }, {
+                label: 'Overfills',
+                data: [0, 1, 0, 0],
+                backgroundColor: '#ed8936',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, stacked: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { stacked: true, grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

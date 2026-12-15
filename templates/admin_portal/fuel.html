@@ -1,0 +1,183 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}Fuel Management{% endblock %}
+{% block portal_subtitle %}Track fleet consumption, costs, and efficiency anomalies{% endblock %}
+
+{% block portal_content %}
+<div class="stat-card p-0 overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-4 border-bottom bg-light">
+        <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input type="text" class="form-control ps-5 border-0 shadow-sm" placeholder="Search by vehicle, driver or station..." style="width: 450px;">
+        </div>
+        <div>
+            <a href="{% url 'admin_portal:fuel_export' %}" class="btn btn-outline-secondary me-2"><i class="fa-solid fa-file-export me-2"></i>Export</a>
+            <button class="btn premium-btn px-4" data-bs-toggle="modal" data-bs-target="#addFuelModal"><i class="fa-solid fa-plus me-2"></i>Log Fuel</button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="px-4 py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Date & Time</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Vehicle & Driver</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Fuel Details</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Efficiency</th>
+                    <th class="py-3 text-uppercase text-muted text-end" style="font-size: 0.75rem;">Total Cost</th>
+                    <th class="px-4 py-3 text-end text-uppercase text-muted" style="font-size: 0.75rem;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in records %}
+                <tr>
+                    <td class="px-4 py-3">
+                        <div class="fw-bold">{{ log.date|date:"M d, Y" }}</div>
+                        <small class="text-muted">{{ log.time|time:"H:i" }}</small>
+                    </td>
+                    <td class="py-3">
+                        <div class="fw-bold text-dark">{{ log.vehicle.registration_number }}</div>
+                        <small class="text-muted">{% if log.driver %}{{ log.driver.user.first_name }} {{ log.driver.user.last_name }}{% else %}Unknown{% endif %}</small>
+                    </td>
+                    <td class="py-3">
+                        <div class="mb-1"><span class="badge border text-dark">{{ log.fuel_type }}</span></div>
+                        <small class="fw-bold">{{ log.quantity_liters }} L</small> <small class="text-muted">@ ${{ log.price_per_unit }}/L</small>
+                    </td>
+                    <td class="py-3">
+                        {% if log.calculated_mileage %}
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold">{{ log.calculated_mileage }}</span> <small class="text-muted">km/L</small>
+                                {% if log.calculated_mileage < 5 %}<i class="fa-solid fa-triangle-exclamation text-danger" title="Low Efficiency Anomaly"></i>{% endif %}
+                            </div>
+                        {% else %}
+                            <span class="text-muted fst-italic">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 text-end">
+                        <h6 class="mb-0 fw-bold text-danger">${{ log.total_cost }}</h6>
+                    </td>
+                    <td class="px-4 py-3 text-end">
+                        <button class="btn btn-sm btn-light text-primary me-1" data-bs-toggle="modal" data-bs-target="#editFuelModal{{ log.id }}">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <form method="POST" action="{% url 'admin_portal:fuel_delete' log.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-light text-danger" type="submit" onclick="return confirm('Are you sure you want to delete this fuel log?');">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not records %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-gas-pump fs-2 mb-3 opacity-50"></i>
+                        <h5>No fuel records found</h5>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Fuel Modal -->
+<div class="modal fade" id="addFuelModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-bottom-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-gas-pump me-2"></i>Log Fuel Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'admin_portal:fuel_add' %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Vehicle</label>
+                            <select class="form-select" name="vehicle_id" required>
+                                <option value="">Select vehicle...</option>
+                                {% for v in vehicles %}
+                                    <option value="{{ v.id }}">{{ v.registration_number }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Driver</label>
+                            <select class="form-select" name="driver_id">
+                                <option value="">Select driver...</option>
+                                {% for d in drivers %}
+                                    <option value="{{ d.id }}">{{ d.user.get_full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gallons</label>
+                            <input type="number" step="0.01" class="form-control" name="gallons" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Total Cost ($)</label>
+                            <input type="number" step="0.01" class="form-control" name="total_cost" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Log Fuel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% for log in records %}
+<!-- Edit Fuel Modal -->
+<div class="modal fade" id="editFuelModal{{ log.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-bottom-0">
+                <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-pen me-2"></i>Edit Fuel Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'admin_portal:fuel_edit' log.id %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Gallons</label>
+                            <input type="number" step="0.01" class="form-control" name="gallons" value="{{ log.quantity_liters }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Total Cost ($)</label>
+                            <input type="number" step="0.01" class="form-control" name="total_cost" value="{{ log.total_cost }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" value="{{ log.date|date:'Y-m-d' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location" value="{{ log.fuel_station }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

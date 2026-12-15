@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}My Tasks | Fleet Intelligence{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0" style="font-family: var(--font-heading); color: var(--clr-navy);">
+                <i class="fa-solid fa-inbox me-2 text-primary"></i> My Tasks
+            </h2>
+            <small class="text-muted">Enterprise Workflows & Approvals.</small>
+        </div>
+        <button class="btn text-white fw-bold shadow-sm" style="background: var(--clr-cyan);">
+            <i class="fa-solid fa-plus me-2"></i>New Request
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-card p-0 overflow-hidden shadow-sm">
+                <div class="bg-white p-3 border-bottom d-flex justify-content-between">
+                    <h5 class="fw-bold mb-0" style="color: var(--clr-navy);">Pending Approvals</h5>
+                    <span class="badge bg-warning text-dark">{{ my_steps|length }} Required</span>
+                </div>
+                <div class="p-0">
+                    {% if my_steps %}
+                        <ul class="list-group list-group-flush">
+                        {% for step in my_steps %}
+                            <li class="list-group-item p-4 hover-lift" style="transition: all 0.2s;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="badge bg-danger mb-2">High Priority</span>
+                                        <h5 class="fw-bold text-dark">{{ step.workflow.name }}</h5>
+                                        <p class="text-muted mb-2"><i class="fa-solid fa-list-check me-2"></i>Step {{ step.sequence }}: {{ step.name }}</p>
+                                        <small class="text-muted">Initiated by: {{ step.workflow.initiated_by.email }}</small>
+                                    </div>
+                                    <div class="d-flex flex-column gap-2">
+                                        <button class="btn btn-success btn-sm"><i class="fa-solid fa-check me-2"></i>Approve</button>
+                                        <button class="btn btn-danger btn-sm"><i class="fa-solid fa-xmark me-2"></i>Reject</button>
+                                    </div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="fa-solid fa-mug-hot fa-3x mb-3 text-secondary opacity-50"></i>
+                            <h5>No Pending Tasks</h5>
+                            <p>You're all caught up!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100" style="background: var(--clr-navy); color: white;">
+                <h5 class="fw-bold mb-4 border-bottom border-secondary pb-3"><i class="fa-solid fa-network-wired me-2"></i>Active Workflows</h5>
+                {% if my_workflows %}
+                    {% for wf in my_workflows %}
+                        <div class="mb-3 p-3 rounded" style="background: rgba(255,255,255,0.1);">
+                            <h6 class="fw-bold text-cyan">{{ wf.name }}</h6>
+                            <small class="opacity-75 d-block mb-2">Type: {{ wf.workflow_type }}</small>
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 25%"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="opacity-75">No active workflows owned by you.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

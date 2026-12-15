@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login | Fleet AI{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+    .auth-split-section {
+        min-height: 100vh;
+        background-color: #FAF7F2;
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .auth-left {
+        background-color: #f1ebd9;
+        position: relative;
+        overflow: hidden;
+        border-bottom-right-radius: 40% 10%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 4rem;
+        padding-top: 6rem;
+    }
+    .auth-left::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        right: -10%;
+        width: 120%;
+        height: 60%;
+        background-image: url('{% static "images/fleet_truck_bg.png" %}');
+        background-size: cover;
+        background-position: center;
+        border-top-left-radius: 50% 20%;
+        z-index: 0;
+        box-shadow: inset 0 20px 50px rgba(0,0,0,0.1);
+    }
+    .auth-left::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to bottom, rgba(241, 235, 217, 1) 40%, rgba(241, 235, 217, 0) 100%);
+        z-index: 1;
+        pointer-events: none;
+    }
+    
+    .auth-left-content {
+        position: relative;
+        z-index: 2;
+        max-width: 500px;
+    }
+    .auth-right {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background-color: #FAF7F2;
+        background-image: radial-gradient(#e5dbcc 1px, transparent 1px);
+        background-size: 20px 20px;
+    }
+    .feature-card-item {
+        background: white;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+        text-decoration: none;
+        color: inherit;
+    }
+    .feature-card-item:hover {
+        transform: translateY(-2px);
+    }
+    .feature-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+    }
+    .secure-badge {
+        position: absolute;
+        bottom: 2rem;
+        left: 4rem;
+        background: var(--navy);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        z-index: 2;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    
+    @media (max-width: 991.98px) {
+        .auth-left {
+            border-bottom-right-radius: 0;
+            padding: 2rem;
+            min-height: 60vh;
+        }
+        .secure-badge {
+            left: 2rem;
+            bottom: 1rem;
+        }
+    }
+
+    /* Doctor Strange Portal Animation - Realistic */
+    .portal-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+    }
+
+    .portal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    .magic-portal-container {
+        transform: scale(0.01);
+        transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+    }
+    
+    .portal-overlay.active .magic-portal-container {
+        transform: scale(1);
+    }
+
+    .magic-portal {
+        width: 350px;
+        height: 350px;
+        position: relative;
+        border-radius: 50%;
+        box-shadow: 
+            0 0 50px 10px #ff5500, 
+            inset 0 0 80px 20px #ff5500,
+            0 0 120px 40px #ff2200,
+            inset 0 0 120px 40px #ff2200;
+        animation: portal-pulse 3s ease-in-out infinite alternate;
+        background: radial-gradient(circle, transparent 40%, rgba(255, 85, 0, 0.3) 60%, rgba(255, 34, 0, 0.8) 100%);
+    }
+
+    /* Inner Ring */
+    .magic-portal::before {
+        content: '';
+        position: absolute;
+        top: -8px; left: -8px; right: -8px; bottom: -8px;
+        border-radius: 50%;
+        border: 4px dashed #ff9900;
+        animation: portal-spin-reverse 6s linear infinite;
+        box-shadow: 0 0 20px #ff9900, inset 0 0 20px #ff9900;
+        filter: blur(1px);
+        opacity: 0.9;
+    }
+
+    /* Outer Ring */
+    .magic-portal::after {
+        content: '';
+        position: absolute;
+        top: -20px; left: -20px; right: -20px; bottom: -20px;
+        border-radius: 50%;
+        border: 3px dashed #ff3300;
+        animation: portal-spin 4s linear infinite;
+        box-shadow: 0 0 30px #ff3300;
+        filter: blur(2px);
+    }
+    
+    /* Sparks Ring */
+    .magic-sparks {
+        position: absolute;
+        top: -30px; left: -30px; right: -30px; bottom: -30px;
+        border-radius: 50%;
+        border: 8px dotted #ffcc00;
+        animation: portal-spin-reverse 8s linear infinite;
+        box-shadow: 0 0 25px #ffcc00, inset 0 0 25px #ffcc00;
+        filter: blur(1px) drop-shadow(0 0 10px #ffaa00);
+        opacity: 0.8;
+        mix-blend-mode: screen;
+    }
+
+    /* Spark Trail / Conic Glow */
+    .magic-trail {
+        position: absolute;
+        top: -40px; left: -40px; right: -40px; bottom: -40px;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent 70%, #ffcc00 90%, #ff3300 100%);
+        animation: portal-spin 1.5s linear infinite;
+        -webkit-mask-image: radial-gradient(transparent 62%, black 64%, black 68%, transparent 70%);
+        mask-image: radial-gradient(transparent 62%, black 64%, black 68%, transparent 70%);
+        opacity: 0.9;
+        mix-blend-mode: screen;
+        filter: blur(2px);
+    }
+
+    @keyframes portal-spin {
+        100% { transform: rotate(360deg); }
+    }
+    @keyframes portal-spin-reverse {
+        100% { transform: rotate(-360deg); }
+    }
+    @keyframes portal-pulse {
+        0% { transform: scale(0.98) rotate(0deg); }
+        100% { transform: scale(1.02) rotate(2deg); }
+    }
+
+    .portal-inner-text {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-weight: bold;
+        font-size: 1.4rem;
+        text-shadow: 0 0 20px #ff5500, 0 0 40px #ff2200;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 1s ease 0.8s;
+        z-index: 10;
+    }
+    
+    .portal-overlay.active .portal-inner-text {
+        opacity: 1;
+    }
+</style>
+
+<section class="auth-split-section mt-5 mt-lg-0 pt-5 pt-lg-0">
+    <div class="container-fluid p-0">
+        <div class="row m-0 min-vh-100">
+            <!-- Left Side - Marketing -->
+            <div class="col-lg-6 auth-left d-none d-lg-flex">
+                <div class="auth-left-content" data-aos="fade-right">
+                    <h1 class="fw-bold mb-3 mt-4" style="color: var(--navy); font-size: 3rem; line-height: 1.2;">
+                        AI-Powered <br>
+                        <span style="color: var(--sage, #6b8e23);">Fleet Management</span> <br>
+                        for the Future
+                    </h1>
+                    <div class="d-flex gap-2 mb-4">
+                        <div style="height: 4px; width: 40px; background-color: var(--sage, #6b8e23); border-radius: 2px;"></div>
+                        <div style="height: 4px; width: 40px; background-color: #fca5a5; border-radius: 2px;"></div>
+                    </div>
+                    
+                    <p class="mb-4 text-secondary fs-5" style="max-width: 400px; color: #555 !important;">
+                        Monitor your fleet, optimize operations, predict maintenance and drive efficiency with intelligent insights.
+                    </p>
+                    
+                    <div class="features-list mt-4">
+                        <!-- Feature 1 -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-wrapper" style="background-color: #dcedc8;">
+                                <i class="fa-solid fa-chart-column" style="color: #689f38;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.95rem;">Real-time Fleet Analytics</h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">Track performance in real-time</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted small"></i>
+                        </div>
+                        <!-- Feature 2 -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-wrapper" style="background-color: #ffcdd2;">
+                                <i class="fa-solid fa-shield-halved" style="color: #d32f2f;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.95rem;">Predictive Maintenance</h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">Reduce downtime & repair costs</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted small"></i>
+                        </div>
+                        <!-- Feature 3 -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-wrapper" style="background-color: #ffecb3;">
+                                <i class="fa-solid fa-location-dot" style="color: #ffa000;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.95rem;">Smart Route Optimization</h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">Save fuel and delivery time</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted small"></i>
+                        </div>
+                        <!-- Feature 4 -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-wrapper" style="background-color: #bbdefb;">
+                                <i class="fa-solid fa-gas-pump" style="color: #1976d2;"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold" style="color: var(--navy); font-size: 0.95rem;">Fuel Efficiency Tracking</h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">Improve fuel usage & cost</small>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-muted small"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="secure-badge" data-aos="fade-up" data-aos-delay="200">
+                    <i class="fa-solid fa-shield-check fs-3"></i>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-white">Secure & Trusted Platform</h6>
+                        <small class="text-white-50" style="font-size: 0.75rem;">Your data is protected with<br>enterprise-grade security.</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side - Form -->
+            <div class="col-lg-6 auth-right">
+                <div class="w-100" style="max-width: 450px;" data-aos="fade-left">
+                    <div class="card border-0 p-4 p-sm-5 shadow-sm" style="border-radius: 20px; background-color: rgba(255,255,255,0.95); backdrop-filter: blur(10px);">
+                        
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex justify-content-center align-items-center rounded-circle mb-3" style="width: 60px; height: 60px; background-color: #e3f2fd;">
+                                <i class="fa-solid fa-truck-fast fs-3" style="color: #1976d2;"></i>
+                            </div>
+                            <h2 class="fw-bold" style="color: var(--navy);">Welcome Back!</h2>
+                            <p class="text-muted">Sign in to your Fleet AI dashboard</p>
+                        </div>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-dismissible fade show d-flex align-items-center" role="alert" style="background-color: #f1f8e9; color: #33691e; border: 1px solid #c5e1a5; border-radius: 8px; font-size: 0.9rem;">
+                                    <i class="fa-solid fa-circle-check me-2"></i>{{ message }}
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close" style="font-size: 0.7rem;"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        <form method="post" action="{% url 'accounts:login' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold" style="color: var(--navy); font-size: 0.9rem;">Email Address or Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #e0e0e0;">
+                                        <i class="fa-regular fa-user"></i>
+                                    </span>
+                                    <input type="text" name="username" class="form-control border-start-0 py-2" id="email" placeholder="Enter your email or username" style="border-radius: 0 8px 8px 0; border-color: #e0e0e0;" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="password" class="form-label fw-semibold mb-0" style="color: var(--navy); font-size: 0.9rem;">Password</label>
+                                    <a href="{% url 'accounts:forgot_password' %}" class="text-decoration-none" style="color: #1976d2; font-size: 0.85rem; font-weight: 500;">Forgot Password?</a>
+                                </div>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-radius: 8px 0 0 8px; border-color: #e0e0e0;">
+                                        <i class="fa-solid fa-lock"></i>
+                                    </span>
+                                    <input type="password" name="password" class="form-control border-start-0 border-end-0 py-2" id="password" placeholder="Enter your password" style="border-color: #e0e0e0;" required>
+                                    <button class="btn bg-white border border-start-0 text-muted" type="button" id="togglePassword" style="border-radius: 0 8px 8px 0; border-color: #e0e0e0 !important;">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4 form-check">
+                                <input type="checkbox" class="form-check-input border-secondary" id="rememberMe">
+                                <label class="form-check-label text-muted" for="rememberMe" style="font-size: 0.9rem;">Remember me for 30 days</label>
+                            </div>
+                            
+                            <button type="submit" class="btn text-white w-100 py-2 fw-bold mb-3 shadow-sm" style="background: var(--navy); border-radius: 8px;">
+                                <i class="fa-solid fa-lock me-2"></i> Sign In
+                            </button>
+                        </form>
+                        
+                        <div class="text-center mt-3">
+                            <p class="text-muted mb-0"><small><a href="{% url 'accounts:admin_login' %}" id="adminPortalLink" class="text-decoration-none fw-bold" style="color: var(--navy);"><i class="fa-solid fa-shield-halved me-1"></i> Admin Portal Login</a></small></p>
+                        </div>
+                        
+                        <div class="text-center mt-2">
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                                Don't have an account? 
+                                <a href="{% url 'accounts:register' %}" class="text-decoration-none fw-semibold" style="color: #1976d2;">Create an account</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Doctor Strange Portal Overlay -->
+<div class="portal-overlay" id="portalOverlay">
+    <div class="magic-portal-container">
+        <div class="magic-portal">
+            <div class="magic-sparks"></div>
+            <div class="magic-trail"></div>
+        </div>
+    </div>
+    <div class="portal-inner-text">
+        <i class="fa-solid fa-shield-halved mb-2 fs-3"></i><br>
+        Teleporting to<br>Admin Portal...
+    </div>
+</div>
+
+<script>
+    // Password toggle
+    document.getElementById('togglePassword').addEventListener('click', function () {
+        const password = document.getElementById('password');
+        const icon = this.querySelector('i');
+        if (password.type === 'password') {
+            password.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            password.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+
+    // Portal Animation Logic
+    document.getElementById('adminPortalLink').addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent immediate navigation
+        const targetUrl = this.href;
+        
+        // Show portal
+        document.getElementById('portalOverlay').classList.add('active');
+        
+        // Wait for animation, then redirect
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 2200); // Wait 2.2 seconds for the teleport effect
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}AI Forecasting{% endblock %}
+{% block portal_subtitle %}Predictive models for maintenance, budget, and capacity planning{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Predictive Maintenance Forecast (Next 30 Days)</h5>
+            <div style="height: 300px;">
+                <canvas id="maintenanceForecastChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Budget Projection (Next Quarter)</h5>
+            <div class="mb-4">
+                <h2 class="fw-bold text-primary mb-0">$124,500</h2>
+                <small class="text-muted">Estimated Total Expense</small>
+            </div>
+            
+            <div class="progress mb-2" style="height: 25px; border-radius: 10px;">
+                <div class="progress-bar bg-primary" style="width: 45%">Fuel</div>
+                <div class="progress-bar bg-warning text-dark" style="width: 30%">Maint.</div>
+                <div class="progress-bar bg-info" style="width: 25%">Ops</div>
+            </div>
+            
+            <div class="mt-4 pt-4 border-top">
+                <h6 class="fw-bold mb-2"><i class="fa-solid fa-arrow-trend-up text-danger me-2"></i> Trending Higher</h6>
+                <p class="small text-muted mb-0">Fuel costs are projected to rise by 8% next quarter due to seasonal demand and historical fleet utilization patterns.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Vehicle Utilization Forecast</h5>
+            <div style="height: 300px;">
+                <canvas id="utilizationForecastChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Predicted Fuel Price Trends</h5>
+            <div style="height: 300px;">
+                <canvas id="fuelPriceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Route Optimization Savings Projection</h5>
+            <div style="height: 300px;">
+                <canvas id="routeSavingsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Risk Assessment</h5>
+            <div style="height: 300px;" class="d-flex justify-content-center">
+                <canvas id="riskAssessmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('maintenanceForecastChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Predicted Breakdowns',
+                data: [2, 5, 1, 8],
+                backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                borderRadius: 4
+            },
+            {
+                label: 'Scheduled PMs',
+                data: [10, 12, 8, 15],
+                backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, stacked: true },
+                x: { stacked: true }
+            }
+        }
+    });
+
+    const ctxUtil = document.getElementById('utilizationForecastChart').getContext('2d');
+    new Chart(ctxUtil, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+            datasets: [{
+                label: 'Projected Utilization (%)',
+                data: [78, 82, 85, 80, 88, 92],
+                borderColor: 'rgba(16, 185, 129, 1)',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 60, max: 100 }
+            }
+        }
+    });
+
+    const ctxFuel = document.getElementById('fuelPriceChart').getContext('2d');
+    new Chart(ctxFuel, {
+        type: 'line',
+        data: {
+            labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb'],
+            datasets: [{
+                label: 'Diesel Price ($/gal)',
+                data: [4.10, 4.15, 4.25, 4.20, 4.35, 4.50],
+                borderColor: 'rgba(245, 158, 11, 1)',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                tension: 0.1,
+                pointBackgroundColor: 'rgba(245, 158, 11, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    const ctxRoute = document.getElementById('routeSavingsChart').getContext('2d');
+    new Chart(ctxRoute, {
+        type: 'bar',
+        data: {
+            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+            datasets: [{
+                label: 'Estimated Savings ($)',
+                data: [12500, 15200, 18400, 21000],
+                backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    const ctxRisk = document.getElementById('riskAssessmentChart').getContext('2d');
+    new Chart(ctxRisk, {
+        type: 'doughnut',
+        data: {
+            labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+            datasets: [{
+                data: [65, 25, 10],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(239, 68, 68, 0.8)'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

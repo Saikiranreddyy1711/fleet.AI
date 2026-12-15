@@ -1,0 +1,554 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}My Fleet{% endblock %}
+{% block dashboard_subtitle %}Manage your vehicles and drivers{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .nav-tabs .nav-link {
+        color: var(--dash-muted);
+        border: none;
+        border-bottom: 3px solid transparent;
+        font-weight: 600;
+        padding: 1rem 2rem;
+        background: transparent;
+        transition: all 0.2s ease;
+    }
+    
+    .nav-tabs .nav-link:hover {
+        color: var(--navy);
+        border-color: rgba(101, 122, 61, 0.2);
+    }
+    
+    .nav-tabs .nav-link.active {
+        color: var(--dash-active);
+        background: transparent;
+        border-bottom: 3px solid var(--dash-active);
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(101, 122, 61, 0.03);
+    }
+    
+    .table th {
+        background-color: var(--dash-sidebar);
+        color: var(--dash-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid var(--border);
+        padding: 1rem;
+    }
+    
+    .table td {
+        vertical-align: middle;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--dash-text);
+    }
+    
+    .health-bar {
+        height: 6px;
+        border-radius: 3px;
+        background-color: #fee2e2;
+        width: 100px;
+        overflow: hidden;
+    }
+    
+    .health-fill {
+        height: 100%;
+        background-color: var(--coral);
+    }
+    
+    .health-fill.good { background-color: var(--sage); }
+    .health-fill.warning { background-color: var(--orange); }
+</style>
+
+<!-- 4 Stat Cards Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded p-2" style="background: var(--blue-pale);">
+                    <i class="fa-solid fa-truck fs-5" style="color: var(--blue);"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0" style="color: var(--dash-text);">{{ metrics.total_vehicles }}</h3>
+                    <small class="text-muted fw-bold">Total Vehicles</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded p-2" style="background: var(--sage-light);">
+                    <i class="fa-solid fa-check-circle fs-5" style="color: var(--sage);"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0" style="color: var(--dash-text);">{{ metrics.available_vehicles }}</h3>
+                    <small class="text-muted fw-bold">Available Now</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded p-2" style="background: rgba(242, 107, 114, 0.2);">
+                    <i class="fa-solid fa-heart-pulse fs-5" style="color: var(--coral);"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0" style="color: var(--dash-text);">{{ metrics.avg_health }}<span class="fs-6">%</span></h3>
+                    <small class="text-muted fw-bold">Avg Health Score</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded p-2" style="background: rgba(245, 163, 64, 0.2);">
+                    <i class="fa-solid fa-users fs-5" style="color: var(--orange);"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0" style="color: var(--dash-text);">{{ metrics.active_drivers }}<span class="text-muted fs-6">/{{ metrics.total_drivers }}</span></h3>
+                    <small class="text-muted fw-bold">Active Drivers</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs and Data Tables -->
+<div class="stat-card p-0 overflow-hidden">
+    <!-- Tab Navigation -->
+    <ul class="nav nav-tabs border-bottom mb-0 px-4 pt-3" id="fleetTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="vehicles-tab" data-bs-toggle="tab" data-bs-target="#vehicles" type="button" role="tab"><i class="fa-solid fa-truck me-2"></i> Vehicles</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="drivers-tab" data-bs-toggle="tab" data-bs-target="#drivers" type="button" role="tab"><i class="fa-solid fa-id-card me-2"></i> Drivers</button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="fleetTabsContent">
+        
+        <!-- Vehicles Tab -->
+        <div class="tab-pane fade show active p-4" id="vehicles" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);">Vehicle Directory</h5>
+                <button class="btn btn-sm text-white fw-bold shadow-sm" style="background: var(--dash-active); border-radius: 8px;" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
+                    <i class="fa-solid fa-plus me-1"></i> Add Vehicle
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Registration</th>
+                            <th>Make / Model</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Health Score</th>
+                            <th>Assigned Driver</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for vehicle in vehicles %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark border p-2 fw-bold" style="letter-spacing: 1px;">{{ vehicle.registration_number }}</span></td>
+                            <td class="fw-bold">{{ vehicle.manufacturer }} {{ vehicle.model }} <small class="text-muted d-block fw-normal">{{ vehicle.manufacturing_year }}</small></td>
+                            <td>{{ vehicle.vehicle_type }}</td>
+                            <td>
+                                {% if vehicle.status == 'AVAILABLE' %}<span class="badge bg-success-subtle text-success rounded-pill px-3">Available</span>
+                                {% elif vehicle.status == 'ON_TRIP' %}<span class="badge bg-primary-subtle text-primary rounded-pill px-3">On Trip</span>
+                                {% elif vehicle.status == 'MAINTENANCE' %}<span class="badge bg-danger-subtle text-danger rounded-pill px-3">Maintenance</span>
+                                {% else %}<span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">{{ vehicle.get_status_display }}</span>{% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="health-bar">
+                                        <div class="health-fill {% if vehicle.fleet_health_score > 80 %}good{% elif vehicle.fleet_health_score > 50 %}warning{% endif %}" style="width: {{ vehicle.fleet_health_score }}%;"></div>
+                                    </div>
+                                    <small class="fw-bold">{{ vehicle.fleet_health_score }}%</small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if vehicle.current_driver %}
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width: 24px; height: 24px; font-size: 0.6rem;">{{ vehicle.current_driver.user.first_name|first }}</div>
+                                        <span>{{ vehicle.current_driver.user.first_name }} {{ vehicle.current_driver.user.last_name }}</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light text-muted" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius: 12px;">
+                                        <li><a class="dropdown-item py-2" href="#"
+                                            onclick="openEditVehicleModal('{{ vehicle.id }}', '{{ vehicle.registration_number }}', '{{ vehicle.manufacturer }}', '{{ vehicle.model }}', '{{ vehicle.manufacturing_year }}', '{{ vehicle.vehicle_type }}', '{{ vehicle.category }}', '{{ vehicle.fuel_type }}', '{{ vehicle.transmission }}', '{{ vehicle.status }}')"
+                                        ><i class="fa-regular fa-pen-to-square me-2 text-muted"></i> Edit Vehicle</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form action="{% url 'core:delete_vehicle' vehicle.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete vehicle {{ vehicle.registration_number }}?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-regular fa-trash-can me-2"></i> Delete</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No vehicles found in your fleet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Drivers Tab -->
+        <div class="tab-pane fade p-4" id="drivers" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);">Driver Directory</h5>
+                <button class="btn btn-sm text-white fw-bold shadow-sm" style="background: var(--dash-active); border-radius: 8px;" data-bs-toggle="modal" data-bs-target="#addDriverModal">
+                    <i class="fa-solid fa-plus me-1"></i> Add Driver
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Driver Name</th>
+                            <th>Employee ID</th>
+                            <th>License #</th>
+                            <th>Status</th>
+                            <th>Driver Score</th>
+                            <th>Assigned Vehicle</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in drivers %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="https://ui-avatars.com/api/?name={{ driver.user.first_name }}+{{ driver.user.last_name }}&background=EAF4F9&color=123E68" class="rounded-circle" width="32" height="32">
+                                    <div class="fw-bold">{{ driver.user.first_name }} {{ driver.user.last_name }} <small class="text-muted d-block fw-normal">{{ driver.user.email }}</small></div>
+                                </div>
+                            </td>
+                            <td class="text-muted">{{ driver.employee_id }}</td>
+                            <td>{{ driver.license_number }}</td>
+                            <td>
+                                {% if driver.status == 'AVAILABLE' %}<span class="badge bg-success-subtle text-success rounded-pill px-3">Available</span>
+                                {% elif driver.status == 'DRIVING' %}<span class="badge bg-primary-subtle text-primary rounded-pill px-3">Driving</span>
+                                {% elif driver.status == 'ON_LEAVE' %}<span class="badge bg-warning-subtle text-warning rounded-pill px-3">On Leave</span>
+                                {% else %}<span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">{{ driver.get_status_display }}</span>{% endif %}
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill {% if driver.driver_score >= 90 %}bg-success{% elif driver.driver_score >= 70 %}bg-warning{% else %}bg-danger{% endif %}">{{ driver.driver_score }}</span>
+                            </td>
+                            <td>
+                                {% if driver.current_vehicle %}
+                                    <span class="badge border border-secondary text-secondary p-1">{{ driver.current_vehicle.registration_number }}</span>
+                                {% else %}
+                                    <span class="text-muted fst-italic">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-light text-muted" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius: 12px;">
+                                        <li><a class="dropdown-item py-2" href="#"><i class="fa-regular fa-pen-to-square me-2 text-muted"></i> Edit Driver</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form action="{% url 'core:delete_driver' driver.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete driver {{ driver.user.first_name }} {{ driver.user.last_name }}?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-regular fa-trash-can me-2"></i> Delete</button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No drivers found in your fleet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_modals %}
+<!-- Add Vehicle Modal -->
+<div class="modal fade" id="addVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);">Add New Vehicle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form action="{% url 'core:add_vehicle' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Registration Number</label>
+                            <input type="text" class="form-control" name="registration_number" placeholder="e.g. NY-1234" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">VIN (Vehicle ID Number)</label>
+                            <input type="text" class="form-control" name="vin" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Manufacturer</label>
+                            <input type="text" class="form-control" name="manufacturer" placeholder="e.g. Ford, Volvo" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Model</label>
+                            <input type="text" class="form-control" name="model" placeholder="e.g. Transit 250" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Year</label>
+                            <input type="number" class="form-control" name="manufacturing_year" min="1990" max="2030" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Type</label>
+                            <select class="form-select" name="vehicle_type" required>
+                                <option value="Van">Van</option>
+                                <option value="Truck">Truck</option>
+                                <option value="Semi">Semi-Trailer</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Category</label>
+                            <select class="form-select" name="category" required>
+                                <option value="Light">Light Duty</option>
+                                <option value="Medium">Medium Duty</option>
+                                <option value="Heavy">Heavy Duty</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Fuel Type</label>
+                            <select class="form-select" name="fuel_type" required>
+                                <option value="Diesel">Diesel</option>
+                                <option value="Gasoline">Gasoline</option>
+                                <option value="Electric">Electric</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Transmission</label>
+                            <select class="form-select" name="transmission" required>
+                                <option value="Automatic">Automatic</option>
+                                <option value="Manual">Manual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white fw-bold" style="background: var(--dash-active);">Save Vehicle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Driver Modal -->
+<div class="modal fade" id="addDriverModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);">Add New Driver</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form action="{% url 'core:add_driver' %}" method="POST">
+                    {% csrf_token %}
+                    
+                    <h6 class="fw-bold text-muted mb-3 border-bottom pb-2">Personal Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">First Name</label>
+                            <input type="text" class="form-control" name="first_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Last Name</label>
+                            <input type="text" class="form-control" name="last_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Email Address</label>
+                            <input type="email" class="form-control" name="email" placeholder="Required for driver login" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Employee ID</label>
+                            <input type="text" class="form-control" name="employee_id" placeholder="e.g. EMP-1045" required>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold text-muted mb-3 border-bottom pb-2">License Information</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">License Number</label>
+                            <input type="text" class="form-control" name="license_number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">License Type</label>
+                            <select class="form-select" name="license_type" required>
+                                <option value="HMV">HMV – Heavy Motor Vehicle</option>
+                                <option value="LMV">LMV – Light Motor Vehicle</option>
+                                <option value="MCWG">MCWG – Motorcycle with Gear</option>
+                                <option value="Transport">Transport Vehicle</option>
+                                <option value="Hazardous">Hazardous Goods</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Issue Date</label>
+                            <input type="date" class="form-control" name="license_issue_date" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Expiry Date</label>
+                            <input type="date" class="form-control" name="license_expiry" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Date of Joining</label>
+                            <input type="date" class="form-control" name="joining_date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white fw-bold" style="background: var(--dash-active);">Save Driver</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditVehicleModal(id, reg, manu, model, year, type, cat, fuel, trans, status) {
+    var baseUrl = "{% url 'core:edit_vehicle' '00000000-0000-0000-0000-000000000000' %}";
+    document.getElementById('editVehicleForm').action = baseUrl.replace('00000000-0000-0000-0000-000000000000', id);
+    document.getElementById('ev_reg').value = reg;
+    document.getElementById('ev_manufacturer').value = manu;
+    document.getElementById('ev_model').value = model;
+    document.getElementById('ev_year').value = year;
+    // Set selects
+    ['ev_type','ev_category','ev_status','ev_fuel','ev_transmission'].forEach(function(eid) {
+        var el = document.getElementById(eid);
+        var val = {ev_type: type, ev_category: cat, ev_status: status, ev_fuel: fuel, ev_transmission: trans}[eid];
+        for (var i = 0; i < el.options.length; i++) {
+            el.options[i].selected = (el.options[i].value === val);
+        }
+    });
+    new bootstrap.Modal(document.getElementById('editVehicleModal')).show();
+}
+</script>
+
+<!-- Edit Vehicle Modal -->
+<div class="modal fade" id="editVehicleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);">Edit Vehicle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="editVehicleForm" action="" method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Registration Number</label>
+                            <input type="text" class="form-control" id="ev_reg" name="registration_number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Manufacturer</label>
+                            <input type="text" class="form-control" id="ev_manufacturer" name="manufacturer" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Model</label>
+                            <input type="text" class="form-control" id="ev_model" name="model" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Year</label>
+                            <input type="number" class="form-control" id="ev_year" name="manufacturing_year" min="1990" max="2030" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Type</label>
+                            <select class="form-select" id="ev_type" name="vehicle_type">
+                                <option value="Van">Van</option>
+                                <option value="Truck">Truck</option>
+                                <option value="Semi">Semi-Trailer</option>
+                                <option value="Tanker">Tanker</option>
+                                <option value="Tipper">Tipper</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Category</label>
+                            <select class="form-select" id="ev_category" name="category">
+                                <option value="Light">Light Duty</option>
+                                <option value="Medium">Medium Duty</option>
+                                <option value="Heavy">Heavy Duty</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-muted small">Status</label>
+                            <select class="form-select" id="ev_status" name="status">
+                                <option value="AVAILABLE">Available</option>
+                                <option value="ASSIGNED">Assigned</option>
+                                <option value="ON_TRIP">On Trip</option>
+                                <option value="IDLE">Idle</option>
+                                <option value="MAINTENANCE">Maintenance</option>
+                                <option value="BREAKDOWN">Breakdown</option>
+                                <option value="OUT_OF_SERVICE">Out of Service</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Fuel Type</label>
+                            <select class="form-select" id="ev_fuel" name="fuel_type">
+                                <option value="Diesel">Diesel</option>
+                                <option value="Petrol">Petrol</option>
+                                <option value="CNG">CNG</option>
+                                <option value="Electric">Electric</option>
+                                <option value="LPG">LPG</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small">Transmission</label>
+                            <select class="form-select" id="ev_transmission" name="transmission">
+                                <option value="Automatic">Automatic</option>
+                                <option value="Manual">Manual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white fw-bold" style="background: var(--dash-active);">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

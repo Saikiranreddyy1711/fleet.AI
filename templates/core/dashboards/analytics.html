@@ -1,0 +1,79 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+
+{% block sidebar_links %}
+<li class="nav-item">
+    <a href="#" class="nav-link active fw-medium d-flex align-items-center gap-3 rounded" style="background: var(--clr-navy); color: white;">
+        <i class="fa-solid fa-chart-column"></i> Overview
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-file-export"></i> Reports
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-database"></i> Export Center
+    </a>
+</li>
+{% endblock %}
+
+{% block dashboard_title %}Data & Analytics{% endblock %}
+{% block dashboard_subtitle %}Operational KPIs and reporting center{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-percent' value=fleet_utilization label='Fleet Utilization' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-route' value=total_trips_month label='Monthly Trips' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-car-burst' value=incident_rate label='Incident Rate' %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Trip Completion Trends</h5>
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 300px; border: 1px solid var(--clr-silver);">
+                <p class="text-muted"><i class="fa-solid fa-chart-bar me-2"></i> Chart.js Integration Area</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-4" style="color: var(--clr-navy);">Generate Report</h5>
+            
+            <form>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Report Type</label>
+                    <select class="form-select">
+                        <option>Fleet Summary</option>
+                        <option>Vehicle Performance</option>
+                        <option>Driver Scorecard</option>
+                        <option>Expense Breakdown</option>
+                    </select>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <label class="form-label text-muted small fw-bold">Start Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label text-muted small fw-bold">End Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn fw-bold flex-grow-1" style="background: var(--clr-cyan); color: white;">Generate PDF</button>
+                    <button type="button" class="btn btn-outline-success fw-bold flex-grow-1">Export Excel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

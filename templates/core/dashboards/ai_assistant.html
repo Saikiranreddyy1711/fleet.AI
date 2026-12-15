@@ -1,0 +1,196 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}AI Fleet Assistant{% endblock %}
+{% block dashboard_subtitle %}Natural language insights for your fleet{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .chat-container {
+        height: 60vh;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    
+    .chat-bubble {
+        max-width: 75%;
+        padding: 1rem 1.5rem;
+        border-radius: 18px;
+        position: relative;
+        font-size: 0.95rem;
+    }
+    
+    .chat-ai {
+        background-color: var(--dash-bg);
+        border: 1px solid var(--border);
+        color: var(--dash-text);
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+    }
+    
+    .chat-user {
+        background-color: var(--navy);
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+    }
+    
+    .prompt-chip {
+        background-color: rgba(101, 122, 61, 0.05);
+        color: var(--sage);
+        border: 1px solid rgba(101, 122, 61, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    
+    .prompt-chip:hover {
+        background-color: var(--sage);
+        color: white;
+    }
+    
+    .chat-input-wrapper {
+        position: relative;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 0.5rem;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .chat-input {
+        border: none;
+        outline: none;
+        flex-grow: 1;
+        padding: 0.5rem 1rem;
+        background: transparent;
+    }
+</style>
+
+<div class="row h-100">
+    <div class="col-md-10 mx-auto">
+        
+        <div class="stat-card p-0 d-flex flex-column" style="height: calc(100vh - 120px);">
+            <!-- Chat Header -->
+            <div class="p-4 border-bottom d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; background: var(--dash-active);">
+                    <i class="fa-solid fa-robot text-white fs-4"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0" style="color: var(--navy);">Fleet Intelligence AI</h5>
+                    <small class="text-success fw-bold"><i class="fa-solid fa-circle me-1" style="font-size: 0.5rem;"></i> Online</small>
+                </div>
+            </div>
+            
+            <!-- Chat History -->
+            <div id="chatContainer" class="chat-container p-4 flex-grow-1">
+                <div class="chat-bubble chat-ai">
+                    <p class="mb-0 fw-bold">Hello {{ request.user.first_name }}! 👋</p>
+                    <p class="mb-0 mt-2">I am your Fleet Intelligence Assistant. I have analyzed your <strong>{{ metrics.total_vehicles|default:"entire" }}</strong> vehicle fleet and route history. How can I help you optimize your operations today?</p>
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="p-4 bg-light border-top mt-auto">
+                <!-- Suggested Prompts -->
+                <div class="d-flex gap-2 mb-3 overflow-auto pb-1" style="scrollbar-width: none;">
+                    <div class="prompt-chip" onclick="document.getElementById('chatInput').value = this.innerText">Optimize route for NY-1234</div>
+                    <div class="prompt-chip" onclick="document.getElementById('chatInput').value = this.innerText">Show me driver incident reports</div>
+                    <div class="prompt-chip" onclick="document.getElementById('chatInput').value = this.innerText">How can I reduce fuel costs?</div>
+                    <div class="prompt-chip" onclick="document.getElementById('chatInput').value = this.innerText">Predictive battery failure analysis</div>
+                </div>
+                
+                <!-- Input Bar -->
+                <div class="chat-input-wrapper">
+                    <button class="btn btn-light rounded-circle" style="width: 40px; height: 40px;"><i class="fa-solid fa-paperclip text-muted"></i></button>
+                    <input type="text" id="chatInput" class="chat-input" placeholder="Ask anything about your fleet...">
+                    <button id="sendBtn" class="btn text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: var(--dash-active);">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="text-center mt-2">
+                    <small class="text-muted" style="font-size: 0.7rem;">AI can make mistakes. Verify critical fleet decisions.</small>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const input = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatContainer = document.getElementById('chatContainer');
+        
+        function appendUserMessage(msg) {
+            const div = document.createElement('div');
+            div.className = 'chat-bubble chat-user';
+            div.innerHTML = `<p class="mb-0">${msg}</p>`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        function appendAIMessage(msg) {
+            const div = document.createElement('div');
+            div.className = 'chat-bubble chat-ai';
+            // Use marked.js for full markdown parsing
+            div.innerHTML = marked.parse(msg);
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return div;
+        }
+        
+        function sendMessage() {
+            const msg = input.value.trim();
+            if(!msg) return;
+            
+            input.value = '';
+            appendUserMessage(msg);
+            
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'chat-bubble chat-ai text-muted';
+            loadingDiv.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing fleet data...';
+            chatContainer.appendChild(loadingDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            fetch('/ai/api/chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({message: msg})
+            })
+            .then(res => res.json())
+            .then(data => {
+                loadingDiv.remove();
+                if(data.response) {
+                    appendAIMessage(data.response);
+                } else if(data.error) {
+                    appendAIMessage('<span class="text-danger">Error: ' + data.error + '</span>');
+                }
+            })
+            .catch(err => {
+                loadingDiv.remove();
+                appendAIMessage('<span class="text-danger">Failed to communicate with AI Engine.</span>');
+            });
+        }
+        
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keypress', function(e) {
+            if(e.key === 'Enter') sendMessage();
+        });
+    });
+</script>
+{% endblock %}

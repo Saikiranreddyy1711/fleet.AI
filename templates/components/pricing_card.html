@@ -1,0 +1,17 @@
+<div class="glass-card pricing-card p-4 {% if featured %}border-cyan shadow-float{% endif %}" data-aos="fade-up" data-aos-delay="{{ delay|default:0 }}">
+    {% if featured %}
+    <div class="badge bg-cyan text-navy position-absolute top-0 start-50 translate-middle px-3 py-2 rounded-pill fw-bold">Most Popular</div>
+    {% endif %}
+    <h3 class="fw-bold mb-1" style="font-family: var(--font-heading); color: var(--clr-navy);">{{ plan_name }}</h3>
+    <p class="text-muted small mb-4">{{ plan_desc }}</p>
+    <div class="price-block mb-4">
+        <span class="fs-1 fw-bold" style="color: var(--clr-navy);">${{ price }}</span>
+        <span class="text-muted">/month</span>
+    </div>
+    <ul class="list-unstyled mb-4 d-flex flex-column gap-2">
+        {% for feature in features %}
+        <li><i class="fa-solid fa-circle-check text-success me-2"></i> {{ feature }}</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'accounts:register' %}" class="btn {% if featured %}btn-fleet-primary{% else %}btn-outline-navy{% endif %} w-100 py-2 fw-semibold">Get Started</a>
+</div>

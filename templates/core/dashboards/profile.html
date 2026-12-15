@@ -1,0 +1,447 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}My Profile | Fleet Operations{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    /* Custom Profile Styles */
+    .profile-header-img {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 200px;
+        border-top-right-radius: 20px;
+        opacity: 0.95;
+        z-index: 0;
+    }
+    
+    .profile-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.02);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background: #6a7c5c; /* Olive green from screenshot */
+        color: white;
+        font-size: 2.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        box-shadow: 0 5px 15px rgba(106, 124, 92, 0.3);
+    }
+    
+    .avatar-badge {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: white;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        color: #555;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    .role-badge {
+        display: inline-block;
+        background: #f0f7f2;
+        color: #5a7c5c;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-top: 6px;
+        margin-bottom: 10px;
+    }
+
+    .member-since {
+        color: #888;
+        font-size: 0.85rem;
+    }
+
+    /* Icon-embedded Form Controls */
+    .form-group-icon {
+        position: relative;
+    }
+    .form-group-icon i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #888;
+        font-size: 0.95rem;
+    }
+    .form-control-icon {
+        padding-left: 42px !important;
+        background-color: #fcfcfc !important;
+        border: 1px solid #e8ecef;
+        border-radius: 10px;
+        height: 48px;
+        color: #333;
+        font-weight: 500;
+        font-size: 0.9rem;
+        box-shadow: none !important;
+    }
+    .form-control-icon:focus {
+        border-color: #5a7bb5;
+        box-shadow: 0 0 0 3px rgba(90, 123, 181, 0.1) !important;
+    }
+    .form-label {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #555;
+        margin-bottom: 8px;
+    }
+
+    .btn-edit-profile {
+        background: linear-gradient(135deg, #b07d5d, #df6b4d);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+    .btn-edit-profile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(223, 107, 77, 0.3);
+    }
+
+    /* Right Column Cards */
+    .summary-card {
+        background: linear-gradient(160deg, #f0f4f1 0%, #ffffff 50%);
+    }
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    .summary-box {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .summary-box .num {
+        font-weight: 800;
+        font-size: 1.4rem;
+        color: #111;
+        line-height: 1;
+    }
+    .summary-box .label {
+        font-size: 0.75rem;
+        color: #777;
+        margin-top: 4px;
+    }
+    .summary-box .icon-container {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .quick-action-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .quick-action-item {
+        display: flex;
+        align-items: center;
+        padding: 14px 18px;
+        background: #fdfdfd;
+        border: 1px solid #f0f0f0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        color: #444;
+    }
+    .quick-action-item:hover {
+        background: #f8f9fa;
+        border-color: #e2e8f0;
+        transform: translateX(3px);
+    }
+    .qa-icon {
+        width: 24px;
+        margin-right: 12px;
+        text-align: center;
+    }
+    .qa-text {
+        font-size: 0.9rem;
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .achievement-box {
+        background: #faf5ed;
+        border: 1px solid #f0e6d2;
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+    }
+</style>
+
+<div class="row g-4">
+    <!-- Left Column: Main Profile -->
+    <div class="col-lg-8">
+        <div class="profile-card p-4 p-md-5">
+            <!-- 3D Header Image (Generated asset from prompt) -->
+            <img src="{% static 'images/profile_header_3d.png' %}" class="profile-header-img d-none d-sm-block" alt="Profile Header Asset" style="width: 300px; object-fit: contain;">
+            
+            <div style="position: relative; z-index: 10;">
+                <h3 class="fw-bold mb-1" style="color: #111827;">My Profile</h3>
+                <p class="text-muted small mb-5">Manage your personal information and account details</p>
+                
+                <div class="d-flex align-items-center mb-5">
+                    <div class="avatar-wrapper me-4">
+                        <div class="avatar-circle">
+                            {{ request.user.first_name|first|default:request.user.username|first|upper }}
+                        </div>
+                        <div class="avatar-badge">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark">{{ request.user.get_full_name|default:request.user.username }}</h4>
+                        <div class="role-badge"><i class="fa-solid fa-briefcase me-1"></i>{{ request.user.get_role_display|default:"Fleet Manager" }}</div>
+                        <div class="member-since"><i class="fa-regular fa-calendar me-2"></i>Member since {{ request.user.date_joined|date:"M Y"|default:"May 2025" }}</div>
+                    </div>
+                </div>
+                
+                <form method="POST" action="{% url 'core:profile' %}" id="profileForm">
+                    {% csrf_token %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-radius: 10px; margin-bottom: 20px;">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <div class="form-group-icon">
+                                <i class="fa-regular fa-user"></i>
+                                <input type="text" name="first_name" class="form-control form-control-icon" value="{{ request.user.first_name|default:'user' }}" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <div class="form-group-icon">
+                                <i class="fa-regular fa-user"></i>
+                                <input type="text" name="last_name" class="form-control form-control-icon" value="{{ request.user.last_name|default:'user' }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Email Address</label>
+                            <div class="form-group-icon">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input type="email" name="email" class="form-control form-control-icon" value="{{ request.user.email|default:'user@gmail.com' }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Phone Number</label>
+                            <div class="form-group-icon">
+                                <i class="fa-solid fa-phone"></i>
+                                <input type="text" name="phone_number" class="form-control form-control-icon" value="{{ request.user.phone_number|default:'+91 98765 43210' }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Role & Permissions</label>
+                            <div class="form-group-icon">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <select class="form-control form-control-icon" style="appearance: none;" disabled>
+                                    <option>{{ request.user.role|default:'FLEET_MANAGER' }}</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down" style="left: auto; right: 14px;"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <div class="form-group-icon">
+                                <i class="fa-regular fa-building"></i>
+                                <input type="text" name="department" class="form-control form-control-icon" value="{{ request.user.department|default:'Operations' }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Employee ID</label>
+                            <div class="form-group-icon">
+                                <i class="fa-regular fa-id-badge"></i>
+                                <input type="text" class="form-control form-control-icon" value="FM-{{ request.user.id|stringformat:'s'|slice:':4'|upper|default:'0001' }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label">Location</label>
+                            <div class="form-group-icon">
+                                <i class="fa-solid fa-location-dot"></i>
+                                {% if request.user.city and request.user.country %}
+                                    <input type="text" name="location" class="form-control form-control-icon" value="{{ request.user.city }}, {{ request.user.country }}" readonly>
+                                {% else %}
+                                    <input type="text" name="location" class="form-control form-control-icon" value="{{ request.user.city|default:'Hyderabad' }}, {{ request.user.country|default:'India' }}" readonly>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-end mt-5 pt-4">
+                        <div class="d-flex align-items-center info-banner-text" style="background: #e6f0f9; padding: 10px 15px; border-radius: 8px; color: #3c7ab6; font-size: 0.85rem; font-weight: 500;">
+                            <i class="fa-solid fa-circle-info me-2"></i> You can now update your profile details.
+                        </div>
+                        <button type="button" class="btn-edit-profile" onclick="enableEdit()">
+                            <i class="fa-solid fa-pen-to-square me-2"></i> Edit Profile
+                        </button>
+                    </div>
+                </form>
+
+<script>
+function enableEdit() {
+    const inputs = document.querySelectorAll('#profileForm input[name]');
+    inputs.forEach(input => {
+        input.removeAttribute('readonly');
+        input.style.backgroundColor = '#ffffff';
+        input.style.boxShadow = '0 0 0 3px rgba(90, 123, 181, 0.1)';
+        input.style.borderColor = '#5a7bb5';
+    });
+    
+    const btn = document.querySelector('.btn-edit-profile');
+    btn.innerHTML = '<i class="fa-solid fa-check me-2"></i> Save Changes';
+    btn.onclick = null;
+    btn.type = "submit";
+    btn.style.background = 'linear-gradient(135deg, #4caf50, #2e7d32)';
+    
+    const infoText = document.querySelector('.info-banner-text');
+    if(infoText) {
+        infoText.innerHTML = '<i class="fa-solid fa-pen me-2"></i> Editing mode enabled. Make your changes and click Save.';
+        infoText.style.background = '#e8f5e9';
+        infoText.style.color = '#2e7d32';
+    }
+}
+</script>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Sidebar Widgets -->
+    <div class="col-lg-4">
+        <!-- Profile Summary -->
+        <div class="profile-card summary-card p-4 mb-4">
+            <h6 class="fw-bold mb-4" style="color: #2c3e50;"><i class="fa-regular fa-user me-2"></i>Profile Summary</h6>
+            
+            <div class="text-center mb-4">
+                <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center shadow-sm mb-3" style="width: 80px; height: 80px; color: #a3b899; font-size: 2.5rem;">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">{{ request.user.get_role_display|default:"Fleet Manager" }}</h6>
+                <p class="text-muted" style="font-size: 0.8rem; padding: 0 10px;">You have full access to manage fleet operations and overview.</p>
+            </div>
+            
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <div>
+                        <div class="num">12</div>
+                        <div class="label">Vehicles</div>
+                    </div>
+                    <div class="icon-container" style="background: #f0f7f4; color: #76a88b;"><i class="fa-solid fa-truck"></i></div>
+                </div>
+                <div class="summary-box">
+                    <div>
+                        <div class="num">45</div>
+                        <div class="label">Trips</div>
+                    </div>
+                    <div class="icon-container" style="background: #f4f0f7; color: #9175a8;"><i class="fa-solid fa-route"></i></div>
+                </div>
+                <div class="summary-box">
+                    <div>
+                        <div class="num">8</div>
+                        <div class="label">Reports</div>
+                    </div>
+                    <div class="icon-container" style="background: #f0f6f7; color: #6d9fa8;"><i class="fa-solid fa-chart-simple"></i></div>
+                </div>
+                <div class="summary-box">
+                    <div>
+                        <div class="num">5</div>
+                        <div class="label">Alerts</div>
+                    </div>
+                    <div class="icon-container" style="background: #fdf2ef; color: #d67b67;"><i class="fa-solid fa-bell"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="profile-card p-4 mb-4">
+            <h6 class="fw-bold mb-4" style="color: #2c3e50;"><i class="fa-solid fa-bolt me-2"></i>Quick Actions</h6>
+            <ul class="quick-action-list">
+                <a href="{% url 'core:settings' %}" class="quick-action-item">
+                    <div class="qa-icon" style="color: #6a9c68;"><i class="fa-solid fa-lock"></i></div>
+                    <div class="qa-text">Change Password</div>
+                    <i class="fa-solid fa-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+                </a>
+                <a href="{% url 'core:settings' %}" class="quick-action-item" style="background: #fff8f5; border-color: #fbeae1;">
+                    <div class="qa-icon" style="color: #d67b58;"><i class="fa-solid fa-bell"></i></div>
+                    <div class="qa-text" style="color: #d67b58;">Notification Preferences</div>
+                    <i class="fa-solid fa-chevron-right" style="color: #d67b58; font-size: 0.75rem;"></i>
+                </a>
+                <a href="{% url 'core:settings' %}" class="quick-action-item">
+                    <div class="qa-icon" style="color: #5a8cb5;"><i class="fa-solid fa-gear"></i></div>
+                    <div class="qa-text" style="color: #5a8cb5;">Account Settings</div>
+                    <i class="fa-solid fa-chevron-right" style="color: #5a8cb5; font-size: 0.75rem;"></i>
+                </a>
+                <a href="{% url 'core:settings' %}" class="quick-action-item" style="background: #faf5fa; border-color: #f2e6f2;">
+                    <div class="qa-icon" style="color: #8b5a96;"><i class="fa-solid fa-shield"></i></div>
+                    <div class="qa-text" style="color: #8b5a96;">Security Settings</div>
+                    <i class="fa-solid fa-chevron-right" style="color: #8b5a96; font-size: 0.75rem;"></i>
+                </a>
+            </ul>
+        </div>
+        
+        <!-- Achievements -->
+        <div class="profile-card p-4">
+            <h6 class="fw-bold mb-3" style="color: #2c3e50;"><i class="fa-solid fa-trophy me-2"></i>Achievements</h6>
+            <div class="achievement-box">
+                <div class="me-3" style="font-size: 2.2rem; color: #f2a640;">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.95rem;">Top Performer</h6>
+                    <div style="font-size: 0.8rem; color: #888;">Consistent performance in fleet management.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

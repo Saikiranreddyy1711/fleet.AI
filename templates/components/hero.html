@@ -1,0 +1,91 @@
+<!-- Cinematic Enterprise Hero Section -->
+<section class="hero-section position-relative d-flex align-items-center" style="min-height: 100vh; overflow: hidden; background: var(--clr-white);">
+    
+    <!-- Three.js Canvas Container (Background/Right Panel) -->
+    <div id="hero-canvas-container" class="position-absolute top-0 end-0 w-100 h-100" style="z-index: 1;"></div>
+    
+    <!-- Content Overlay -->
+    <div class="container position-relative" style="z-index: 2; margin-top: 80px;">
+        <div class="row align-items-center">
+            
+            <!-- Left Panel -->
+            <div class="col-lg-6 hero-content">
+                <div class="badge rounded-pill bg-white shadow-sm px-3 py-2 mb-4 d-inline-flex align-items-center text-primary fw-medium hero-badge">
+                    <span class="spinner-grow spinner-grow-sm me-2" style="color: var(--clr-cyan);" role="status"></span>
+                    Generative AI Operations Active
+                </div>
+                
+                <h1 class="display-3 fw-bolder mb-4 hero-title" style="color: var(--clr-navy); line-height: 1.1;">
+                    Generative AI–Powered <br>
+                    <span style="background: var(--grad-fleet); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Fleet Operations</span> <br>
+                    Intelligence System
+                </h1>
+                
+                <p class="lead mb-5 hero-subtitle" style="color: var(--clr-gray); max-width: 500px;">
+                    Stop looking at numbers. Start understanding why they happen. Our AI platform predicts maintenance, optimizes routes, and scales logistics seamlessly.
+                </p>
+                
+                <div class="d-flex flex-wrap gap-3 mb-5 hero-buttons">
+                    <a href="/login" class="btn btn-fleet-primary btn-lg shadow">Launch AI Platform <i class="fa-solid fa-arrow-right ms-2"></i></a>
+                    <a href="#demo" class="btn btn-light btn-lg bg-white shadow-sm" style="color: var(--clr-navy);">Watch Demo <i class="fa-solid fa-play ms-2" style="color: var(--clr-orange);"></i></a>
+                    <a href="/features" class="btn btn-outline-secondary btn-lg border-0 bg-transparent" style="color: var(--clr-asphalt);">Explore Features</a>
+                </div>
+
+                <!-- Floating KPI Cards in Left Panel -->
+                <div class="row g-3 hero-kpis">
+                    <div class="col-6">
+                        <div class="glass-card p-3 d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px; background: rgba(57, 192, 237, 0.1);">
+                                <i class="fa-solid fa-route fs-4" style="color: var(--clr-cyan);"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold" style="color: var(--clr-navy);">24K+</h4>
+                                <small class="text-muted">Routes Optimized</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="glass-card p-3 d-flex align-items-center">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px; background: rgba(34, 197, 94, 0.1);">
+                                <i class="fa-solid fa-leaf fs-4" style="color: var(--clr-green);"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold" style="color: var(--clr-navy);">15%</h4>
+                                <small class="text-muted">Fuel Saved</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel is empty here as Three.js fills the background, but we can add floating data panels -->
+            <div class="col-lg-6 position-relative hero-right-panel d-none d-lg-block" style="height: 600px;">
+                <!-- Floating Data Panels managed by GSAP -->
+                <div class="glass-card p-3 position-absolute shadow-float floating-panel-1" style="top: 10%; right: 5%; width: 220px;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small" style="color: var(--clr-navy);">Predictive Maintenance</span>
+                        <i class="fa-solid fa-robot" style="color: var(--clr-orange);"></i>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" role="progressbar" style="width: 85%; background: var(--grad-warning);" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">Analyzing Engine Telemetry...</small>
+                </div>
+                
+                <div class="glass-card p-3 position-absolute shadow-float floating-panel-2" style="bottom: 20%; left: 10%; width: 250px;">
+                    <div class="d-flex align-items-center">
+                        <img src="https://ui-avatars.com/api/?name=AI&background=16324F&color=fff" class="rounded-circle me-3" width="40" alt="AI">
+                        <div>
+                            <span class="fw-bold d-block small" style="color: var(--clr-navy);">AI Recommendation</span>
+                            <small class="text-success fw-medium"><i class="fa-solid fa-arrow-trend-up me-1"></i> Reroute Vehicle #402</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- Include Hero JS -->
+<script src="/static/js/hero3d.js"></script>

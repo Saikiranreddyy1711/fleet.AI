@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Intelligence Center | Fleet{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <!-- AI Hero Section -->
+    <div class="glass-card mb-4 p-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--clr-navy), var(--clr-asphalt)); color: white;">
+        <div class="row align-items-center position-relative" style="z-index: 1;">
+            <div class="col-md-8">
+                <span class="badge bg-white text-dark mb-3 px-3 py-2 fw-bold"><i class="fa-solid fa-bolt text-warning me-2"></i> Fleet Generative AI Engine v1.0</span>
+                <h1 class="fw-bold display-5 mb-3" style="font-family: var(--font-heading);">Fleet Intelligence Center</h1>
+                <p class="fs-5 opacity-75 mb-0">Turn raw operational data into actionable decisions with Hugging Face Predictive Models and RAG context.</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{% url 'ai_engine:assistant' %}" class="btn btn-lg px-5 py-3 fw-bold shadow-lg" style="background: var(--clr-cyan); color: var(--clr-navy); border-radius: 50px;">
+                    <i class="fa-solid fa-sparkles me-2"></i> Open AI Assistant
+                </a>
+            </div>
+        </div>
+        <!-- Decorative Three.js placeholder -->
+        <div class="position-absolute end-0 top-0 h-100 w-50 opacity-25" style="background: radial-gradient(circle at right, var(--clr-cyan), transparent 70%);"></div>
+    </div>
+
+    <!-- AI KPI Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            {% include 'components/stat_card.html' with icon='fa-solid fa-comment-dots' value=queries_today label='AI Queries Today' color='cyan' %}
+        </div>
+        <div class="col-md-3">
+            {% include 'components/stat_card.html' with icon='fa-solid fa-check-double' value=recommendations label='Recommendations' %}
+        </div>
+        <div class="col-md-3">
+            {% include 'components/stat_card.html' with icon='fa-solid fa-triangle-exclamation' value=high_risk_vehicles label='High-Risk Vehicles' color='red' %}
+        </div>
+        <div class="col-md-3">
+            {% include 'components/stat_card.html' with icon='fa-solid fa-network-wired' value=models_active label='Active ML Models' color='green' %}
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-4" style="color: var(--clr-navy);"><i class="fa-solid fa-chart-line me-2"></i> Predictive Maintenance Alerts</h5>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead class="text-muted small">
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>AI Risk Probability</th>
+                                <th>Primary Factor</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">FL-208</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-danger fw-bold me-2">89%</span>
+                                        <div class="progress flex-grow-1" style="height: 6px;">
+                                            <div class="progress-bar bg-danger" style="width: 89%;"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-muted small">Transmission / Odometer Anomaly</td>
+                                <td><button class="btn btn-sm btn-outline-danger">Generate Work Order</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold mb-4" style="color: var(--clr-navy);"><i class="fa-solid fa-server me-2"></i> Model Status</h5>
+                
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <div>
+                        <h6 class="mb-0 fw-bold">Flan-T5 LLM</h6>
+                        <small class="text-muted">Generation</small>
+                    </div>
+                    <span class="badge bg-success">Online</span>
+                </div>
+                
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                    <div>
+                        <h6 class="mb-0 fw-bold">all-MiniLM-L6</h6>
+                        <small class="text-muted">Embeddings (RAG)</small>
+                    </div>
+                    <span class="badge bg-success">Online</span>
+                </div>
+                
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h6 class="mb-0 fw-bold">FAISS Index</h6>
+                        <small class="text-muted">Vector DB</small>
+                    </div>
+                    <span class="badge bg-success">Online (420 Chunks)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

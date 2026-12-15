@@ -1,0 +1,520 @@
+{% extends 'admin_portal/admin_base.html' %}
+{% load static %}
+
+{% block portal_title %}{% endblock %}
+{% block portal_subtitle %}{% endblock %}
+
+{% block portal_content %}
+<style>
+    .hero-section {
+        background: #FDFCF8;
+        border-radius: 30px;
+        padding: 0;
+        display: flex;
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 15px 15px 35px rgba(180, 170, 150, 0.25), -10px -10px 25px rgba(255, 255, 255, 0.9);
+        position: relative;
+        border: 2px solid #FFFFFF;
+    }
+    .hero-content {
+        padding: 3rem;
+        z-index: 2;
+        max-width: 50%;
+    }
+    .hero-image-container {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 50%;
+        height: 100%;
+        z-index: 1;
+    }
+    .hero-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0 24px 24px 0;
+    }
+    .hero-badges {
+        display: flex;
+        gap: 15px;
+        margin-top: 2rem;
+    }
+    .hero-badge {
+        background: rgba(0,0,0,0.03);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .kpi-icon-box {
+        width: 55px;
+        height: 55px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: inset 2px 2px 5px rgba(255,255,255,0.8), 5px 5px 15px rgba(0,0,0,0.08);
+        border: 1px solid rgba(255,255,255,0.6);
+    }
+    .stat-card {
+        border-radius: 25px;
+        padding: 1.5rem;
+        background: #FDFCF8;
+        border: 2px solid #FFFFFF;
+        box-shadow: 15px 15px 35px rgba(180, 170, 150, 0.25), -10px -10px 25px rgba(255, 255, 255, 0.9);
+        transition: transform 0.2s ease;
+    }
+    .kpi-chart-wrapper {
+        position: relative;
+        height: 40px;
+        width: 100%;
+        margin-top: 15px;
+        overflow: hidden;
+    }
+    
+    .kpi-chart-wrapper canvas {
+        max-height: 40px;
+        width: 100% !important;
+    }
+    
+    .quick-action-btn {
+        background: #FDFCF8;
+        border: 2px solid #FFFFFF;
+        border-radius: 20px;
+        padding: 1.2rem;
+        text-align: center;
+        transition: all 0.2s;
+        text-decoration: none;
+        color: var(--admin-text);
+        box-shadow: 10px 10px 25px rgba(180, 170, 150, 0.2), -8px -8px 20px rgba(255, 255, 255, 0.9);
+    }
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 12px 12px 30px rgba(180, 170, 150, 0.25), -10px -10px 25px rgba(255, 255, 255, 1);
+        color: var(--admin-active-text);
+    }
+    .quick-action-btn i {
+        font-size: 1.5rem;
+        margin-bottom: 0.8rem;
+    }
+    
+    .insight-card {
+        background: #FDFCF8;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border: 2px solid #FFFFFF;
+        box-shadow: 10px 10px 25px rgba(180, 170, 150, 0.2), -8px -8px 20px rgba(255, 255, 255, 0.9);
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+    }
+    
+    .chart-sub-metric {
+        background: #F8F9FA;
+        border-radius: 12px;
+        padding: 0.8rem;
+        text-align: center;
+        flex: 1;
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="fw-bold text-dark mb-2" style="font-size: 2.5rem;">Welcome back, <br><span style="color: var(--admin-active-text);">Admin!</span> 👋</h1>
+        <p class="text-muted fs-6">Here's what's happening with your fleet today.</p>
+        
+        <div class="hero-badges">
+            <div class="hero-badge text-dark"><i class="fa-regular fa-calendar text-warning"></i> 20 May 2025</div>
+            <div class="hero-badge text-dark"><i class="fa-regular fa-clock text-warning"></i> 12:45 PM</div>
+            <div class="hero-badge text-dark"><i class="fa-solid fa-cloud-sun text-warning"></i> 24°C Partly Cloudy</div>
+        </div>
+    </div>
+    <div class="hero-image-container">
+        <!-- We use the generated 3D image here -->
+        <img src="/static/images/fleet_hero_globe_1786081479943.png" alt="Fleet 3D Hero" onerror="this.src='https://placehold.co/800x600/FDFBF7/2D3748?text=3D+Globe+Illustration'">
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+    <!-- Card 1 -->
+    <div class="col-md-3">
+        <div class="stat-card" style="background-color: #F4F9F5; border: none;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-bold mb-1 text-uppercase tracking-wide" style="font-size: 0.7rem;">TOTAL USERS</div>
+                    <h2 class="fw-bold mb-0 text-dark" style="font-size: 2rem;">{{ metrics.total_users|default:"4" }}</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #E2F0E6; color: #2E7D32;">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3 small">
+                <span class="fw-bold" style="color: #2E7D32;"><i class="fa-solid fa-arrow-up me-1"></i> 12%</span>
+                <span class="text-muted ms-2" style="font-size: 0.75rem;">from last month</span>
+            </div>
+            <div class="kpi-chart-wrapper">
+                <canvas id="sparkline1"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="col-md-3">
+        <div class="stat-card" style="background-color: #FFF9F0; border: none;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-bold mb-1 text-uppercase tracking-wide" style="font-size: 0.7rem;">TOTAL VEHICLES</div>
+                    <h2 class="fw-bold mb-0 text-dark" style="font-size: 2rem;">{{ metrics.total_vehicles|default:"1" }}</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #FFEDD5; color: #E65100;">
+                    <i class="fa-solid fa-truck"></i>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3 small">
+                <span class="fw-bold" style="color: #E65100;"><i class="fa-solid fa-arrow-up me-1"></i> 5 new</span>
+                <span class="text-muted ms-2" style="font-size: 0.75rem;">this week</span>
+            </div>
+            <div class="kpi-chart-wrapper">
+                <canvas id="sparkline2"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="col-md-3">
+        <div class="stat-card" style="background-color: #F4F7FF; border: none;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-bold mb-1 text-uppercase tracking-wide" style="font-size: 0.7rem;">ACTIVE TRIPS</div>
+                    <h2 class="fw-bold mb-0 text-dark" style="font-size: 2rem;">{{ metrics.active_trips|default:"16" }}</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #E2E8F0; color: #1E88E5;">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3 small">
+                <span class="fw-bold" style="color: #1E88E5;"><i class="fa-solid fa-arrow-up me-1"></i> 3</span>
+                <span class="text-muted ms-2" style="font-size: 0.75rem;">ongoing now</span>
+            </div>
+            <div class="kpi-chart-wrapper">
+                <canvas id="sparkline3"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Card 4 -->
+    <div class="col-md-3">
+        <div class="stat-card" style="background-color: #FFF5F5; border: none;">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-bold mb-1 text-uppercase tracking-wide" style="font-size: 0.7rem;">AVG FLEET HEALTH</div>
+                    <h2 class="fw-bold mb-0 text-dark" style="font-size: 2rem;">{{ metrics.avg_health|default:"85" }}%</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #FCE8E8; color: #E53935;">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-3 small">
+                <span class="fw-bold" style="color: #E53935;"><i class="fa-solid fa-arrow-down me-1"></i> 2%</span>
+                <span class="text-muted ms-2" style="font-size: 0.75rem;">from last month</span>
+            </div>
+            <div class="kpi-chart-wrapper">
+                <canvas id="sparkline4"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Main Chart Area -->
+    <div class="col-md-8">
+        <div class="stat-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Fleet Performance Overview</h5>
+                <select class="form-select form-select-sm w-auto rounded-pill px-3 bg-light border-0">
+                    <option>Today</option>
+                    <option>This Week</option>
+                </select>
+            </div>
+            
+            <div style="position: relative; height: 250px; width: 100%;">
+                <canvas id="performanceChart"></canvas>
+            </div>
+            
+            <div class="d-flex gap-3 mt-4">
+                <div class="chart-sub-metric">
+                    <i class="fa-solid fa-shield-check text-success fs-4 mb-1"></i>
+                    <h5 class="fw-bold mb-0">98.6%</h5>
+                    <small class="text-muted">Route Reliability</small>
+                </div>
+                <div class="chart-sub-metric">
+                    <i class="fa-solid fa-eye text-primary fs-4 mb-1"></i>
+                    <h5 class="fw-bold mb-0">24/7</h5>
+                    <small class="text-muted">Risk Monitoring</small>
+                </div>
+                <div class="chart-sub-metric">
+                    <i class="fa-solid fa-leaf text-success fs-4 mb-1"></i>
+                    <h5 class="fw-bold mb-0">12%</h5>
+                    <small class="text-muted">Fuel Savings</small>
+                </div>
+                <div class="chart-sub-metric">
+                    <i class="fa-regular fa-clock text-primary fs-4 mb-1"></i>
+                    <h5 class="fw-bold mb-0">98%</h5>
+                    <small class="text-muted">On-Time Delivery</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Insights Area -->
+    <div class="col-md-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-wand-magic-sparkles me-2 text-warning"></i> AI-Generated Insights</h5>
+        </div>
+        
+        <a href="{% url 'admin_portal:ai_intelligence' %}" class="insight-card text-decoration-none" style="background-color: #F8FBFF; border: none;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0; background-color: #5A7BB5;">
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1" style="color: #5A7BB5;">Fuel Optimization Opportunity</h6>
+                <p class="small text-muted mb-0 lh-sm">Analysis of recent routes suggests deploying EV vans for downtown deliveries could save 15% in monthly fuel costs.</p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted mt-2"></i>
+        </a>
+        
+        <a href="{% url 'admin_portal:alerts' %}" class="insight-card text-decoration-none" style="background-color: #FFF8F8; border: none;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; flex-shrink: 0; background-color: #D9534F;">
+            </div>
+            <div>
+                <h6 class="fw-bold mb-1" style="color: #D9534F;">Predictive Risk Alert</h6>
+                <p class="small text-muted mb-0 lh-sm">3 vehicles in the mid-west region are showing signs of transmission wear. Recommended preventive maintenance within 14 days.</p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-muted mt-2"></i>
+        </a>
+        
+        <div class="text-end mt-2">
+            <a href="{% url 'admin_portal:ai_intelligence' %}" class="text-decoration-none text-muted fw-bold small">View All Insights <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-md-4">
+        <h5 class="fw-bold mb-3 px-2"><i class="fa-solid fa-bolt text-warning me-2"></i> Quick Actions</h5>
+        <div class="row g-3">
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-solid fa-truck-medical text-success"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">Add Vehicle</small>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-solid fa-map-location-dot text-primary"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">Plan Route</small>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-solid fa-wrench text-warning"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">Schedule Maint.</small>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-solid fa-file-invoice text-info"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">Gen. Report</small>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-solid fa-robot text-dark"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">AI Assistant</small>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="#" class="quick-action-btn d-block">
+                    <i class="fa-regular fa-bell text-danger"></i><br>
+                    <small class="fw-bold" style="font-size: 0.7rem;">View Alerts</small>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fleet Health Donut -->
+    <div class="col-md-4">
+        <div class="stat-card h-100 p-4 d-flex flex-column align-items-center">
+            <h5 class="fw-bold mb-4 align-self-start">Fleet Health Distribution</h5>
+            <div class="position-relative w-100 d-flex justify-content-center align-items-center mb-4" style="height: 180px;">
+                <canvas id="healthDonutChart"></canvas>
+                <div class="position-absolute d-flex flex-column align-items-center">
+                    <h2 class="fw-bold mb-0">48</h2>
+                    <small class="text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Total Vehicles</small>
+                </div>
+            </div>
+            <div class="w-100 mt-2">
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted"><i class="fa-solid fa-circle text-success me-2" style="font-size: 0.6rem;"></i>Excellent</span> <strong>20 (42%)</strong></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted"><i class="fa-solid fa-circle text-primary me-2" style="font-size: 0.6rem;"></i>Good</span> <strong>14 (29%)</strong></div>
+                <div class="d-flex justify-content-between small mb-2"><span class="text-muted"><i class="fa-solid fa-circle text-warning me-2" style="font-size: 0.6rem;"></i>Average</span> <strong>9 (19%)</strong></div>
+                <div class="d-flex justify-content-between small mb-0"><span class="text-muted"><i class="fa-solid fa-circle text-danger me-2" style="font-size: 0.6rem;"></i>Poor</span> <strong>5 (10%)</strong></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent System Activities -->
+    <div class="col-md-4">
+        <div class="stat-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">Recent System Activities</h5>
+                <a href="#" class="text-decoration-none text-muted small">View All</a>
+            </div>
+            
+            <div class="position-relative ps-4 border-start ms-2 border-primary border-opacity-25" style="border-left-width: 2px !important;">
+                <div class="mb-4 position-relative">
+                    <div class="position-absolute bg-primary rounded-circle" style="width: 12px; height: 12px; left: -23px; top: 4px;"></div>
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold mb-1 small text-dark">New User Registered</h6>
+                        <small class="text-muted" style="font-size: 0.65rem;">10 min ago</small>
+                    </div>
+                    <p class="text-muted mb-0 lh-sm" style="font-size: 0.75rem;">John Doe (Driver) was added to the system.</p>
+                </div>
+                
+                <div class="mb-4 position-relative">
+                    <div class="position-absolute bg-success rounded-circle" style="width: 12px; height: 12px; left: -23px; top: 4px;"></div>
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold mb-1 small text-dark">Vehicle Status Updated</h6>
+                        <small class="text-muted" style="font-size: 0.65rem;">1 hour ago</small>
+                    </div>
+                    <p class="text-muted mb-0 lh-sm" style="font-size: 0.75rem;">NY-1234 changed from Maintenance to Available.</p>
+                </div>
+                
+                <div class="mb-4 position-relative">
+                    <div class="position-absolute bg-warning rounded-circle" style="width: 12px; height: 12px; left: -23px; top: 4px;"></div>
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold mb-1 small text-dark">Expense Report Generated</h6>
+                        <small class="text-muted" style="font-size: 0.65rem;">3 hours ago</small>
+                    </div>
+                    <p class="text-muted mb-0 lh-sm" style="font-size: 0.75rem;">Monthly fuel expenses exported by Admin.</p>
+                </div>
+                
+                <div class="mb-0 position-relative">
+                    <div class="position-absolute bg-danger rounded-circle" style="width: 12px; height: 12px; left: -23px; top: 4px;"></div>
+                    <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold mb-1 small text-dark">Maintenance Scheduled</h6>
+                        <small class="text-muted" style="font-size: 0.65rem;">5 hours ago</small>
+                    </div>
+                    <p class="text-muted mb-0 lh-sm" style="font-size: 0.75rem;">Service scheduled for Vehicle NY-5678.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Helper to create sparklines
+    const createSparkline = (id, color, data) => {
+        new Chart(document.getElementById(id).getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['1','2','3','4','5','6','7'],
+                datasets: [{
+                    data: data,
+                    borderColor: color,
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+    };
+    
+    createSparkline('sparkline1', '#4caf50', [65,59,80,81,56,55,70]);
+    createSparkline('sparkline2', '#ff9800', [28,48,40,19,86,27,90]);
+    createSparkline('sparkline3', '#2196f3', [18,48,77,9,100,27,40]);
+    createSparkline('sparkline4', '#f44336', [65,59,80,81,56,55,40]);
+
+    // Main Performance Area Chart
+    const perfCtx = document.getElementById('performanceChart').getContext('2d');
+    let gradient = perfCtx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(76, 175, 80, 0.4)');
+    gradient.addColorStop(1, 'rgba(76, 175, 80, 0.0)');
+    
+    new Chart(perfCtx, {
+        type: 'line',
+        data: {
+            labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+            datasets: [{
+                label: 'Active Vehicles',
+                data: [25, 45, 85, 72, 60, 30, 20],
+                borderColor: '#4caf50',
+                backgroundColor: gradient,
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#FFFFFF',
+                pointBorderColor: '#4caf50',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1E293B',
+                    padding: 10,
+                    cornerRadius: 8,
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)', borderDash: [5, 5] }, max: 100 },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Donut Chart
+    const donutCtx = document.getElementById('healthDonutChart').getContext('2d');
+    new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Excellent', 'Good', 'Average', 'Poor'],
+            datasets: [{
+                data: [42, 29, 19, 10],
+                backgroundColor: ['#4caf50', '#2196f3', '#ffc107', '#f44336'],
+                borderWidth: 0,
+                cutout: '75%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

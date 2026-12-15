@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Portal | Fleet AI{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    
+    :root {
+        --admin-bg: #F4EFE6; /* Matching the outer wavy background */
+        --admin-sidebar-bg: #FDF9F1; /* Creamy beige */
+        --admin-text: #333333;
+        --admin-text-muted: #4A4A4A; /* Dark charcoal for inactive links */
+        --admin-active-bg: linear-gradient(145deg, #7A8156, #585D38); /* Olive gradient */
+        --admin-active-text: #FFFFFF; /* White text for active */
+        --admin-card: #FFFFFF;
+        --admin-accent: #8A5A44; /* Copper/brown for headers */
+        --admin-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        
+        /* Bootstrap Variable Overrides */
+        --bs-primary: #5A7BB5;
+        --bs-primary-rgb: 90, 123, 181;
+        --bs-success: #43936C;
+        --bs-success-rgb: 67, 147, 108;
+        --bs-warning: #F0A500;
+        --bs-warning-rgb: 240, 165, 0;
+        --bs-danger: #D9534F;
+        --bs-danger-rgb: 217, 83, 79;
+    }
+    
+    body { 
+        background-color: #F6F3EC !important; 
+        font-family: 'Outfit', sans-serif;
+        color: var(--admin-text);
+    }
+    
+    /* Override Bootstrap Colors for Earthy Theme */
+    .text-dark { color: var(--admin-text) !important; }
+    .text-muted { color: var(--admin-text-muted) !important; }
+    .bg-light { background-color: #F8F9FA !important; }
+    
+    .btn-primary { background-color: #5A7BB5 !important; border-color: #5A7BB5 !important; color: white !important; }
+    .btn-success { background-color: #43936C !important; border-color: #43936C !important; color: white !important; }
+    .btn-warning { background-color: #F0A500 !important; border-color: #F0A500 !important; color: white !important; }
+    .btn-danger { background-color: #D9534F !important; border-color: #D9534F !important; color: white !important; }
+    
+    .sidebar {
+        width: 280px;
+        background-color: var(--admin-sidebar-bg) !important;
+        position: fixed;
+        height: 100vh;
+        z-index: 1000;
+        overflow-y: auto;
+        border-right: 1px solid rgba(0,0,0,0.05);
+        box-shadow: 2px 0 10px rgba(0,0,0,0.02);
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    
+    .sidebar::-webkit-scrollbar { display: none; }
+    
+    .main-content {
+        margin-left: 280px;
+        min-height: 100vh;
+        padding: 1.5rem 2rem;
+    }
+    
+    .nav-link {
+        color: var(--admin-text-muted);
+        font-weight: 600; /* Darker, thicker text for inactive */
+        font-size: 0.9rem;
+        padding: 0.8rem 1.5rem;
+        transition: all 0.3s ease;
+        border-radius: 50px; /* Pill shape */
+        margin: 0.2rem 0 0.2rem 1.2rem; 
+        position: relative;
+        z-index: 2;
+    }
+    
+    .nav-link:hover {
+        background: rgba(138, 90, 68, 0.03);
+        color: #222;
+        transform: translateX(3px);
+    }
+    
+    .nav-link.active {
+        background: var(--admin-active-bg);
+        color: var(--admin-active-text);
+        font-weight: 600; 
+        box-shadow: 
+            0 10px 25px rgba(255, 215, 0, 0.4), /* Stronger golden glow */
+            inset 0 -3px 3px rgba(255, 235, 133, 0.6), /* Stronger inner bevel */
+            inset 0 3px 5px rgba(255,255,255,0.3);
+        border: 1px solid rgba(255, 215, 0, 0.5);
+    }
+    
+    .nav-link i {
+        width: 24px;
+        text-align: center;
+        margin-right: 12px;
+        font-size: 1.05rem;
+        color: inherit; /* Inherit color perfectly */
+    }
+    
+    .sidebar-section {
+        color: var(--admin-accent);
+        font-size: 0.7rem;
+        font-weight: 800; /* Extra bold */
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        padding: 1.5rem 1.5rem 0.6rem 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .stat-card {
+        background: var(--admin-card);
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,0.02);
+        box-shadow: var(--admin-shadow);
+        padding: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Top Navigation Styles */
+    .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .search-bar {
+        background: white;
+        border-radius: 50px;
+        padding: 0.6rem 1.5rem;
+        width: 400px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    
+    .search-bar input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        margin-left: 10px;
+        font-size: 0.95rem;
+    }
+    
+    .top-nav-icons {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .icon-btn {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--admin-text-muted);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        position: relative;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-outline-primary:hover {
+        color: #fff;
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+    .premium-btn {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        border: none;
+        color: white;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .premium-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(99, 102, 241, 0.3);
+        color: white;
+    }
+
+    .premium-btn:disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+    }
+    
+    .icon-btn:hover {
+        background: #f8f9fa;
+        color: var(--admin-text);
+    }
+    
+    .icon-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 8px;
+        height: 8px;
+        background: #E53E3E;
+        border-radius: 50%;
+    }
+    
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: 10px;
+    }
+    
+    .user-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+</style>
+
+<div class="d-flex">
+    <!-- Light organic sidebar -->
+    <aside class="sidebar py-4 d-flex flex-column">
+        <div class="d-flex align-items-center mb-4 px-4 pb-3">
+            <div style="background: linear-gradient(135deg, var(--admin-active-bg), #C8E6C9); padding: 10px; border-radius: 12px; margin-right: 12px;">
+                <i class="fa-solid fa-truck-fast fs-4 text-success"></i>
+            </div>
+            <div>
+                <span class="fw-bold fs-5 text-dark" style="letter-spacing: -0.5px;">FLEET <span class="text-warning">AI</span></span>
+                <div class="small text-muted" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 1px;">ADMIN PORTAL</div>
+            </div>
+        </div>
+        
+        <ul class="nav flex-column mb-auto mt-2">
+            <!-- Phase 1: Core -->
+            <li class="nav-item"><a href="{% url 'admin_portal:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            
+            <li class="sidebar-section">Operations</li>
+            <li class="nav-item"><a href="{% url 'admin_portal:users' %}" class="nav-link {% if request.resolver_match.url_name == 'users' %}active{% endif %}"><i class="fa-regular fa-user"></i> User & Driver Mgt</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:vehicles' %}" class="nav-link {% if request.resolver_match.url_name == 'vehicles' %}active{% endif %}"><i class="fa-solid fa-truck"></i> Vehicle & Fleet Mgt</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:trips' %}" class="nav-link {% if request.resolver_match.url_name == 'trips' %}active{% endif %}"><i class="fa-solid fa-route"></i> Trip & Route Mgt</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:fuel' %}" class="nav-link {% if request.resolver_match.url_name == 'fuel' %}active{% endif %}"><i class="fa-solid fa-gas-pump"></i> Fuel Management</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:maintenance' %}" class="nav-link {% if request.resolver_match.url_name == 'maintenance' %}active{% endif %}"><i class="fa-solid fa-wrench"></i> Maintenance Mgt</a></li>
+            
+            <!-- Phase 3/4: Analytics & Intelligence -->
+            <li class="sidebar-section">Intelligence & Analytics</li>
+            <li class="nav-item"><a href="{% url 'admin_portal:ai_intelligence' %}" class="nav-link {% if request.resolver_match.url_name == 'ai_intelligence' %}active{% endif %}"><i class="fa-solid fa-microchip"></i> AI Fleet Intelligence</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:analytics' %}" class="nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Analytics & Reports</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:alerts' %}" class="nav-link {% if request.resolver_match.url_name == 'alerts' %}active{% endif %}"><i class="fa-regular fa-bell"></i> Alerts & Notifications</a></li>
+            
+            <!-- Phase 2/3: Management -->
+            <li class="sidebar-section">Management</li>
+            <li class="nav-item"><a href="{% url 'admin_portal:assignments' %}" class="nav-link {% if request.resolver_match.url_name == 'assignments' %}active{% endif %}"><i class="fa-solid fa-people-arrows"></i> Assignment & Utilization</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:expenses' %}" class="nav-link {% if request.resolver_match.url_name == 'expenses' %}active{% endif %}"><i class="fa-solid fa-wallet"></i> Expense & Cost Mgt</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:compliance' %}" class="nav-link {% if request.resolver_match.url_name == 'compliance' %}active{% endif %}"><i class="fa-solid fa-file-shield"></i> Compliance & Docs</a></li>
+            <li class="nav-item"><a href="{% url 'admin_portal:ai_forecasting' %}" class="nav-link {% if request.resolver_match.url_name == 'ai_forecasting' %}active{% endif %}"><i class="fa-solid fa-brain"></i> AI Forecasting Center</a></li>
+            
+            <!-- Phase 4: System -->
+            <li class="sidebar-section">System</li>
+            <li class="nav-item"><a href="{% url 'admin_portal:settings' %}" class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fa-solid fa-gear"></i> System Management</a></li>
+        </ul>
+        
+        <!-- Logout -->
+        <div class="mt-4 px-4 pt-3 mb-4">
+            <a href="{% url 'accounts:logout' %}" class="btn text-white w-100" style="background-color: #E57373; border-radius: 50px;"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content flex-grow-1 w-100">
+        
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                <input type="text" placeholder="Search anything...">
+                <div class="bg-warning text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; cursor: pointer;">
+                    <i class="fa-solid fa-arrow-right fs-6"></i>
+                </div>
+            </div>
+            
+            <div class="top-nav-icons">
+                <a href="#" class="icon-btn">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="icon-badge"></span>
+                </a>
+                <a href="#" class="icon-btn">
+                    <i class="fa-regular fa-message"></i>
+                </a>
+                <a href="#" class="icon-btn">
+                    <i class="fa-solid fa-gear"></i>
+                </a>
+                
+                <div class="user-profile ms-3">
+                    <div class="text-end me-2 d-none d-md-block">
+                        <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ request.user.first_name|default:"Admin" }} User</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">System Administrator</div>
+                    </div>
+                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold user-avatar">
+                        {{ request.user.first_name|first|default:"A" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show border-0 shadow-sm rounded-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block portal_content %}
+        {% endblock %}
+        
+        {% include 'core/dashboards/components/chatbot.html' %}
+    </main>
+</div>
+
+<!-- Include Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% block extra_modals %}{% endblock %}
+{% endblock %}

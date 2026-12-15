@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Readiness Center | Fleet AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <header class="text-center mb-5">
+                <i class="fa-solid fa-brain fs-1 mb-3" style="color: var(--clr-cyan);"></i>
+                <h1 class="fw-bold" style="color: var(--clr-navy); font-family: var(--font-heading);">AI Readiness Center</h1>
+                <p class="text-muted fs-5">Preparing historical operational data for Generative AI integration (Part 5).</p>
+            </header>
+
+            <div class="glass-card p-5 mb-5 border-top border-4" style="border-top-color: var(--clr-cyan) !important;">
+                <h4 class="fw-bold mb-4">Historical Data Completeness</h4>
+                <p class="text-muted mb-4">The upcoming Fleet AI Engine requires vast amounts of structured operational data to provide accurate predictive maintenance and route optimizations. Here is the current status of your dataset:</p>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-wrench text-muted me-2"></i>Maintenance History</h6>
+                                <small class="text-muted">Required for Predictive AI</small>
+                            </div>
+                            {% if maintenance_ready %}
+                            <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check me-1"></i> Ready</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2"><i class="fa-solid fa-spinner fa-spin me-1"></i> Gathering Data</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-gas-pump text-muted me-2"></i>Fuel History</h6>
+                                <small class="text-muted">Required for Cost Optimization</small>
+                            </div>
+                            {% if fuel_ready %}
+                            <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check me-1"></i> Ready</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2"><i class="fa-solid fa-spinner fa-spin me-1"></i> Gathering Data</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-route text-muted me-2"></i>Trip History</h6>
+                                <small class="text-muted">Required for Route Intelligence</small>
+                            </div>
+                            {% if trip_ready %}
+                            <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check me-1"></i> Ready</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2"><i class="fa-solid fa-spinner fa-spin me-1"></i> Gathering Data</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded d-flex justify-content-between align-items-center bg-light">
+                            <div>
+                                <h6 class="fw-bold mb-1"><i class="fa-solid fa-id-card text-muted me-2"></i>Driver Performance</h6>
+                                <small class="text-muted">Required for Safety AI</small>
+                            </div>
+                            {% if driver_ready %}
+                            <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check me-1"></i> Ready</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> Needs More Data</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-5 text-center">
+                    <h2 class="fw-bold text-navy">{{ total_records|default:'0' }}</h2>
+                    <p class="text-muted">Total Operational Records Indexed</p>
+                    <hr class="w-25 mx-auto mb-4">
+                    <button class="btn btn-lg fw-bold text-white shadow-sm" style="background: var(--clr-navy);" disabled>
+                        <i class="fa-solid fa-lock me-2"></i> Generative AI Engine (Locked - Part 5)
+                    </button>
+                    <p class="small text-muted mt-3">The AI Intelligence Engine configuration is pending deployment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

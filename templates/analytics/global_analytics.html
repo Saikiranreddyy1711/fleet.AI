@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Global Analytics | Fleet Intelligence{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0" style="font-family: var(--font-heading); color: var(--clr-navy);">
+                <i class="fa-solid fa-chart-pie me-2 text-primary"></i> Global Analytics Center
+            </h2>
+            <small class="text-muted">Drill-down fleet performance metrics.</small>
+        </div>
+        <div class="d-flex gap-2">
+            <select class="form-select border-0 shadow-sm">
+                <option>Last 7 Days</option>
+                <option>Last 30 Days</option>
+                <option>This Month</option>
+            </select>
+            <button class="btn btn-outline-secondary shadow-sm"><i class="fa-solid fa-download me-2"></i>Export PDF</button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Fuel Analytics Chart -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0" style="color: var(--clr-navy);">Fuel Consumption Trend</h5>
+                    
+                    <!-- Ask AI Hook -->
+                    <a href="{% url 'ai_engine:assistant' %}?q=Explain the recent fuel consumption trend." class="btn btn-sm text-white rounded-pill px-3 shadow-sm" style="background: linear-gradient(90deg, var(--clr-cyan), var(--clr-navy));">
+                        <i class="fa-solid fa-sparkles me-1"></i> Ask AI
+                    </a>
+                </div>
+                <canvas id="fuelChart" height="250"></canvas>
+            </div>
+        </div>
+        
+        <!-- Maintenance Analytics Chart -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0" style="color: var(--clr-navy);">Maintenance Cost Trend</h5>
+                    
+                    <!-- Ask AI Hook -->
+                    <a href="{% url 'ai_engine:assistant' %}?q=Why are maintenance costs spiking?" class="btn btn-sm text-white rounded-pill px-3 shadow-sm" style="background: linear-gradient(90deg, var(--clr-cyan), var(--clr-navy));">
+                        <i class="fa-solid fa-sparkles me-1"></i> Ask AI
+                    </a>
+                </div>
+                <canvas id="maintenanceChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const labels = {{ labels|safe }};
+    
+    // Fuel Chart
+    new Chart(document.getElementById('fuelChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Fuel Consumed (Liters)',
+                data: {{ fuel_trend|safe }},
+                borderColor: '#FF5C5C', // var(--clr-red)
+                backgroundColor: 'rgba(255, 92, 92, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Maintenance Chart
+    new Chart(document.getElementById('maintenanceChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Maintenance Cost ($)',
+                data: {{ maintenance_costs|safe }},
+                backgroundColor: '#FFA500', // var(--clr-yellow)
+                borderRadius: 4
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+});
+</script>
+{% endblock %}

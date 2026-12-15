@@ -1,0 +1,75 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}Driver Management{% endblock %}
+{% block portal_subtitle %}Manage driver profiles, licenses, and assignments{% endblock %}
+
+{% block portal_content %}
+<div class="stat-card p-0 overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-4 border-bottom bg-light">
+        <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input type="text" class="form-control ps-5 border-0 shadow-sm" placeholder="Search drivers by name, employee ID or license..." style="width: 400px;">
+        </div>
+        <div>
+            <button class="btn btn-outline-secondary me-2"><i class="fa-solid fa-filter me-2"></i>Filter</button>
+            <button class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Add Driver</button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="px-4 py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Driver Profile</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Employee ID</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">License Details</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Status</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Assigned Vehicle</th>
+                    <th class="px-4 py-3 text-end text-uppercase text-muted" style="font-size: 0.75rem;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in drivers %}
+                <tr>
+                    <td class="px-4 py-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://ui-avatars.com/api/?name={{ d.user.first_name }}+{{ d.user.last_name }}&background=EAF4F9&color=123E68" class="rounded-circle" width="40" height="40">
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ d.user.first_name }} {{ d.user.last_name }}</h6>
+                                <small class="text-muted">{{ d.user.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 text-muted fw-bold">{{ d.employee_id }}</td>
+                    <td class="py-3">
+                        <div class="mb-1"><span class="badge bg-secondary">{{ d.license_type }}</span></div>
+                        <small class="text-muted">{{ d.license_number }}</small>
+                    </td>
+                    <td class="py-3">
+                        {% if d.status == 'AVAILABLE' %}
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill">Available</span>
+                        {% elif d.status == 'DRIVING' %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">Driving</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill">{{ d.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        {% if d.current_vehicle %}
+                            <span class="fw-bold">{{ d.current_vehicle.registration_number }}</span>
+                        {% else %}
+                            <span class="text-muted fst-italic">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-end">
+                        <button class="btn btn-sm btn-light text-primary me-1"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-light text-primary me-1"><i class="fa-solid fa-file-contract"></i></button>
+                        <button class="btn btn-sm btn-light text-danger"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

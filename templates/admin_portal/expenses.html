@@ -1,0 +1,284 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}Expense Management{% endblock %}
+{% block portal_subtitle %}Monitor organizational spending, budgets, and cost anomalies{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="stat-card p-4">
+            <h6 class="fw-bold text-muted mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Expense Breakdown by Category</h6>
+            <div style="height: 250px;">
+                <canvas id="expenseCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card p-4 h-100 d-flex flex-column justify-content-center align-items-center text-center">
+            <div class="text-muted small fw-bold mb-2 text-uppercase">Total Expenses</div>
+            <h2 class="fw-bold mb-0 text-danger display-5" id="totalExpenseAmount">$0.00</h2>
+            <div class="mt-3 badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2">
+                <i class="fa-solid fa-arrow-trend-up me-1"></i> Tracking above average
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stat-card p-0 overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-4 border-bottom bg-light">
+        <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            <input type="text" class="form-control ps-5 border-0 shadow-sm" placeholder="Search by description, vendor or category..." style="width: 450px;">
+        </div>
+        <div>
+            <a href="{% url 'admin_portal:expense_export' %}" class="btn btn-outline-secondary me-2"><i class="fa-solid fa-file-export me-2"></i>Export</a>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal"><i class="fa-solid fa-plus me-2"></i>Add Expense</button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="px-4 py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Date</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Category & Vendor</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Association</th>
+                    <th class="py-3 text-uppercase text-muted" style="font-size: 0.75rem;">Status</th>
+                    <th class="py-3 text-uppercase text-muted text-end" style="font-size: 0.75rem;">Amount</th>
+                    <th class="px-4 py-3 text-end text-uppercase text-muted" style="font-size: 0.75rem;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td class="px-4 py-3 fw-bold">{{ expense.date|date:"M d, Y" }}</td>
+                    <td class="py-3">
+                        <div class="mb-1"><span class="badge border text-dark">{{ expense.get_category_display }}</span></div>
+                        <small class="text-muted fw-bold">{{ expense.vendor|default:"Unknown Vendor" }}</small>
+                    </td>
+                    <td class="py-3">
+                        {% if expense.vehicle %}
+                            <div class="small fw-bold"><i class="fa-solid fa-truck text-muted me-1"></i> {{ expense.vehicle.registration_number }}</div>
+                        {% endif %}
+                        {% if expense.driver %}
+                            <div class="small text-muted"><i class="fa-solid fa-user text-muted me-1"></i> {{ expense.driver.user.first_name }} {{ expense.driver.user.last_name }}</div>
+                        {% endif %}
+                        {% if not expense.vehicle and not expense.driver %}
+                            <span class="text-muted fst-italic small">System-wide</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        {% if expense.approval_status == 'Approved' %}
+                            <span class="text-success small fw-bold"><i class="fa-solid fa-check-circle me-1"></i> Approved</span>
+                        {% elif expense.approval_status == 'Pending' %}
+                            <span class="text-warning small fw-bold"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                        {% else %}
+                            <span class="text-muted small fw-bold">{{ expense.approval_status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 text-end">
+                        <h6 class="mb-0 fw-bold text-danger">${{ expense.amount }}</h6>
+                    </td>
+                    <td class="px-4 py-3 text-end d-flex justify-content-end gap-1">
+                        <button class="btn btn-sm btn-light text-primary" data-bs-toggle="modal" data-bs-target="#editExpenseModal{{ expense.id }}">
+                            <i class="fa-solid fa-pen"></i></button>
+                        
+                        {% if expense.approval_status != 'Approved' %}
+                        <form method="POST" action="{% url 'admin_portal:expense_approve' expense.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-light text-success"><i class="fa-solid fa-check"></i></button>
+                        </form>
+                        {% endif %}
+                        
+                        <form method="POST" action="{% url 'admin_portal:expense_delete' expense.id %}" onsubmit="return confirm('Delete this expense?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-light text-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-money-bill-transfer fs-2 mb-3 opacity-50"></i>
+                        <h5>No expenses found</h5>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Expense Modal (Static Demo) -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-light border-bottom-0 p-4">
+                <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i>Log New Expense</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'admin_portal:expense_add' %}">
+                {% csrf_token %}
+                <div class="modal-body p-4 row g-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Category</label>
+                    <select name="expense_type" class="form-select bg-light border-0 shadow-none" required>
+                        <option value="FUEL">Fuel</option>
+                        <option value="MAINTENANCE">Maintenance</option>
+                        <option value="TOLL">Toll</option>
+                        <option value="INSURANCE">Insurance</option>
+                        <option value="PERMIT">Permit</option>
+                        <option value="REPAIR">Repair</option>
+                        <option value="DRIVER_EXPENSE">Driver Expense</option>
+                        <option value="TRIP_EXPENSE">Trip Expense</option>
+                        <option value="FINE">Fine</option>
+                        <option value="OTHER" selected>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Amount ($)</label>
+                    <input type="number" name="amount" step="0.01" class="form-control bg-light border-0 shadow-none" placeholder="0.00" required>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Date</label>
+                    <input type="date" name="date" class="form-control bg-light border-0 shadow-none" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Vendor</label>
+                    <input type="text" name="vendor" class="form-control bg-light border-0 shadow-none" placeholder="e.g. Shell, AutoZone">
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Associated Vehicle (Optional)</label>
+                    <select name="vehicle" class="form-select bg-light border-0 shadow-none">
+                        <option value="">-- Select Vehicle --</option>
+                        {% for v in vehicles %}
+                        <option value="{{ v.id }}">{{ v.registration_number }} ({{ v.vehicle_type }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Associated Driver (Optional)</label>
+                    <select name="driver" class="form-select bg-light border-0 shadow-none">
+                        <option value="">-- Select Driver --</option>
+                        {% for d in drivers %}
+                        <option value="{{ d.id }}">{{ d.user.first_name }} {{ d.user.last_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-12">
+                    <label class="form-label fw-bold text-muted small text-uppercase">Description</label>
+                    <textarea name="description" class="form-control bg-light border-0 shadow-none" rows="2" placeholder="Brief details about this expense..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 bg-light p-4">
+                <button type="button" class="btn btn-light border px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm">Save Expense</button>
+            </div>
+        </form>
+        </div>
+    </div>
+</div>
+
+{% for expense in expenses %}
+<!-- Edit Expense Modal -->
+<div class="modal fade" id="editExpenseModal{{ expense.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-light border-bottom-0 p-4">
+                <h5 class="modal-title fw-bold">Edit Expense</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'admin_portal:expense_edit' expense.id %}">
+                {% csrf_token %}
+                <div class="modal-body p-4 row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Amount ($)</label>
+                        <input type="number" name="amount" step="0.01" class="form-control bg-light border-0 shadow-none" value="{{ expense.amount }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Date</label>
+                        <input type="date" name="date" class="form-control bg-light border-0 shadow-none" value="{{ expense.date|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Description</label>
+                        <textarea name="description" class="form-control bg-light border-0 shadow-none" rows="2">{{ expense.description }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary px-4 rounded-pill fw-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm">Update Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Collect data for the chart from the table
+    const categories = {};
+    let totalAmount = 0;
+    
+    document.querySelectorAll('tbody tr').forEach(row => {
+        const catElem = row.querySelector('.badge');
+        const amountElem = row.querySelector('h6.text-danger');
+        
+        if(catElem && amountElem) {
+            const category = catElem.innerText.trim();
+            const amountStr = amountElem.innerText.replace('$', '').replace(/,/g, '');
+            const amount = parseFloat(amountStr) || 0;
+            
+            if(categories[category]) {
+                categories[category] += amount;
+            } else {
+                categories[category] = amount;
+            }
+            totalAmount += amount;
+        }
+    });
+
+    document.getElementById('totalExpenseAmount').innerText = '$' + totalAmount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+
+    const labels = Object.keys(categories);
+    const data = Object.values(categories);
+
+    if (labels.length > 0) {
+        const ctx = document.getElementById('expenseCategoryChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', 
+                        '#f59e0b', '#10b981', '#3b82f6', '#14b8a6'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: { family: "'Inter', sans-serif", size: 12 }
+                        }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.3.org/2000/svg" viewBox="0 0 800 800" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="10" stdDeviation="15" flood-color="#262820" flood-opacity="0.1" />
+        </filter>
+        <filter id="inner-shadow">
+            <feOffset dx="0" dy="5"/>
+            <feGaussianBlur stdDeviation="10" result="offset-blur"/>
+            <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse"/>
+            <feFlood flood-color="black" flood-opacity="0.1" result="color"/>
+            <feComposite operator="in" in="color" in2="inverse" result="shadow"/>
+            <feComposite operator="over" in="shadow" in2="SourceGraphic"/>
+        </filter>
+    </defs>
+
+    <!-- The entire graphic is a solid outer box with nested holes punched in it. 
+         But since we need to fly *through* the center hole, we need to create shapes that cover the outside and have an inner cutout. 
+         Path with an outer rect and inner counter-clockwise path creates a hole. -->
+
+    <!-- Layer 1: Cream (Outer) -->
+    <path class="portal-layer portal-layer-1" 
+          d="M -1000 -1000 L 1800 -1000 L 1800 1800 L -1000 1800 Z 
+             M 400 50 C 650 60, 750 300, 750 400 C 750 600, 600 750, 400 750 C 150 750, 50 650, 50 400 C 50 200, 200 50, 400 50 Z" 
+          fill="#FFF4E5" fill-rule="evenodd" filter="url(#shadow)" />
+
+    <!-- Layer 2: Soft Coral -->
+    <path class="portal-layer portal-layer-2" 
+          d="M -1000 -1000 L 1800 -1000 L 1800 1800 L -1000 1800 Z 
+             M 400 100 C 600 120, 680 320, 680 400 C 680 550, 550 680, 400 680 C 180 680, 100 580, 100 400 C 100 250, 250 120, 400 100 Z" 
+          fill="#F27A7A" fill-rule="evenodd" filter="url(#shadow)" />
+
+    <!-- Layer 3: Sage -->
+    <path class="portal-layer portal-layer-3" 
+          d="M -1000 -1000 L 1800 -1000 L 1800 1800 L -1000 1800 Z 
+             M 400 150 C 550 170, 600 340, 620 400 C 640 500, 500 620, 400 620 C 220 620, 160 520, 150 400 C 140 280, 270 170, 400 150 Z" 
+          fill="#A8B98A" fill-rule="evenodd" filter="url(#shadow)" />
+
+    <!-- Layer 4: Powder Blue -->
+    <path class="portal-layer portal-layer-4" 
+          d="M -1000 -1000 L 1800 -1000 L 1800 1800 L -1000 1800 Z 
+             M 400 200 C 500 220, 540 350, 560 400 C 580 470, 450 560, 400 560 C 260 560, 210 470, 200 400 C 190 320, 300 220, 400 200 Z" 
+          fill="#8ABAD8" fill-rule="evenodd" filter="url(#shadow)" />
+
+    <!-- Layer 5: Inner Ivory boundary (the main cutout) -->
+    <path class="portal-layer portal-inner" 
+          d="M -1000 -1000 L 1800 -1000 L 1800 1800 L -1000 1800 Z 
+             M 400 250 C 450 260, 480 360, 490 400 C 500 450, 420 500, 400 500 C 310 500, 270 440, 260 400 C 250 350, 320 260, 400 250 Z" 
+          fill="#FCF8F3" fill-rule="evenodd" filter="url(#inner-shadow)" />
+</svg>

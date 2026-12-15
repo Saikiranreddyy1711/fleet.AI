@@ -1,0 +1,152 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+
+{% block sidebar_links %}
+<li class="nav-item">
+    <a href="#" class="nav-link active fw-medium d-flex align-items-center gap-3 rounded" style="background: var(--clr-navy); color: white;">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Service Queue
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-list-check"></i> Work Orders
+    </a>
+</li>
+<li class="nav-item">
+    <a href="#" class="nav-link text-muted fw-medium d-flex align-items-center gap-3 hover-bg-light rounded">
+        <i class="fa-solid fa-car"></i> Vehicle History
+    </a>
+</li>
+{% endblock %}
+
+{% block dashboard_title %}Maintenance Operations{% endblock %}
+{% block dashboard_subtitle %}Service center workspace{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-triangle-exclamation' value=critical_repairs label='Critical Repairs' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-calendar-days' value=scheduled_services label='Scheduled Today' %}
+    </div>
+    <div class="col-md-4">
+        {% include 'components/stat_card.html' with icon='fa-solid fa-check-double' value=completed_today label='Completed Today' %}
+    </div>
+</div>
+
+<div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold mb-0" style="color: var(--clr-navy);">Active Work Orders</h5>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-filter"></i> Filter
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" href="#" onclick="filterWorkOrders('all')">All Work Orders</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="#" onclick="filterWorkOrders('priority-critical')">Critical Priority</a></li>
+                <li><a class="dropdown-item text-warning" href="#" onclick="filterWorkOrders('priority-high')">High Priority</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#" onclick="filterWorkOrders('status-reported')">Status: Reported</a></li>
+                <li><a class="dropdown-item" href="#" onclick="filterWorkOrders('status-scheduled')">Status: Scheduled</a></li>
+                <li><a class="dropdown-item" href="#" onclick="filterWorkOrders('status-inprogress')">Status: In Progress</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="text-muted">
+                <tr>
+                    <th>WO #</th>
+                    <th>Vehicle</th>
+                    <th>Reported Issue</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for wo in active_work_orders %}
+                <tr class="work-order-row" data-priority="{{ wo.priority|lower }}" data-status="{{ wo.status|lower|cut:'_' }}">
+                    <td class="fw-bold">WO-{{ wo.id|stringformat:"s"|slice:":4"|upper }}</td>
+                    <td>{{ wo.vehicle.registration_number }} <span class="text-muted ms-1">({{ wo.vehicle.manufacturer }} {{ wo.vehicle.model }})</span></td>
+                    <td>{{ wo.problem_description|truncatechars:40 }}</td>
+                    <td>
+                        {% if wo.priority == 'CRITICAL' %}
+                        <span class="badge bg-danger rounded-pill px-3">Critical</span>
+                        {% elif wo.priority == 'HIGH' %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3">High</span>
+                        {% elif wo.priority == 'MEDIUM' %}
+                        <span class="badge bg-info text-dark rounded-pill px-3">Medium</span>
+                        {% else %}
+                        <span class="badge bg-secondary rounded-pill px-3">Low</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if wo.status == 'REPORTED' %}
+                        <span class="badge bg-light text-dark border px-3">Reported</span>
+                        {% elif wo.status == 'SCHEDULED' %}
+                        <span class="badge bg-primary px-3">Scheduled</span>
+                        {% elif wo.status == 'IN_PROGRESS' %}
+                        <span class="badge bg-warning text-dark px-3"><i class="fa-solid fa-gear fa-spin me-1"></i> In Progress</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            {% if wo.status == 'REPORTED' or wo.status == 'SCHEDULED' %}
+                            <form method="POST" action="{% url 'core:maintenance_start' wo.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm text-white fw-medium" style="background: var(--clr-cyan);">Start Work</button>
+                            </form>
+                            {% elif wo.status == 'IN_PROGRESS' %}
+                            <form method="POST" action="{% url 'core:maintenance_complete' wo.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm text-white fw-medium" style="background: var(--clr-green);">Complete</button>
+                            </form>
+                            {% endif %}
+                            
+                            <!-- Delete Button -->
+                            <form method="POST" action="{% url 'core:maintenance_delete' wo.id %}" onsubmit="return confirm('Are you sure you want to delete this work order?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-check-circle fa-3x mb-3 text-success opacity-50"></i>
+                        <h5>All clear!</h5>
+                        <p>No active work orders right now.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterWorkOrders(filterType) {
+        const rows = document.querySelectorAll('.work-order-row');
+        
+        rows.forEach(row => {
+            if (filterType === 'all') {
+                row.style.display = '';
+            } else if (filterType.startsWith('priority-')) {
+                const priority = filterType.split('-')[1];
+                row.style.display = row.dataset.priority === priority ? '' : 'none';
+            } else if (filterType.startsWith('status-')) {
+                const status = filterType.split('-')[1];
+                row.style.display = row.dataset.status === status ? '' : 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

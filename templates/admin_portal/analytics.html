@@ -1,0 +1,186 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}Fleet Analytics & Reports{% endblock %}
+{% block portal_subtitle %}System-wide performance, utilization, and cost analytics{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4 mb-4">
+    <!-- Fleet Utilization Chart -->
+    <div class="col-md-8">
+        <div class="stat-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-dark">Fleet Utilization Trend</h5>
+                <select class="form-select form-select-sm w-auto">
+                    <option>Last 30 Days</option>
+                    <option>Last Quarter</option>
+                    <option>This Year</option>
+                </select>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="utilizationChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Cost Breakdown -->
+    <div class="col-md-4">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4 text-dark">Cost Breakdown</h5>
+            <div style="height: 220px; position: relative;">
+                <canvas id="costChart"></canvas>
+                <div class="position-absolute top-50 start-50 translate-middle text-center" style="margin-top: 5px;">
+                    <h5 class="fw-bold mb-0 text-dark">{{ total_cost_display }}</h5>
+                    <small class="text-muted" style="font-size: 0.7rem;">Total</small>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-top">
+                <div class="d-flex justify-content-between mb-2">
+                    <small class="text-muted"><i class="fa-solid fa-circle me-2 text-primary"></i>Fuel</small>
+                    <small class="fw-bold">{{ fuel_pct }}%</small>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <small class="text-muted"><i class="fa-solid fa-circle me-2 text-warning"></i>Maintenance</small>
+                    <small class="fw-bold">{{ maint_pct }}%</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted"><i class="fa-solid fa-circle me-2 text-info"></i>Driver Costs</small>
+                    <small class="fw-bold">{{ driver_pct }}%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Export Reports -->
+    <div class="col-md-12">
+        <div class="stat-card">
+            <h5 class="fw-bold mb-4 text-dark">Export Reports</h5>
+            <div class="d-flex gap-3">
+                <button class="btn btn-outline-danger" onclick="window.print()"><i class="fa-solid fa-file-pdf me-2"></i>Export as PDF</button>
+                <a href="{% url 'admin_portal:analytics_export' %}?format=excel" class="btn btn-outline-success"><i class="fa-solid fa-file-excel me-2"></i>Export as Excel</a>
+                <a href="{% url 'admin_portal:analytics_export' %}?format=csv" class="btn btn-outline-primary"><i class="fa-solid fa-file-csv me-2"></i>Export as CSV</a>
+                <button class="btn premium-btn ms-auto" data-bs-toggle="modal" data-bs-target="#aiSummaryModal"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Generate AI Summary</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Summary Modal -->
+<div class="modal fade" id="aiSummaryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light border-bottom-0">
+                <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-wand-magic-sparkles text-primary me-2"></i>Fleet AI Insights</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="aiLoading" class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status"></div>
+                    <h5 class="text-muted">Analyzing Fleet Data...</h5>
+                </div>
+                <div id="aiContent" class="d-none">
+                    <p class="lead">Based on the latest data from the past 30 days, your fleet is operating at <strong>85% efficiency</strong>.</p>
+                    
+                    <div class="alert alert-success border-0 shadow-sm mb-4">
+                        <h6 class="fw-bold"><i class="fa-solid fa-arrow-trend-up me-2"></i>Positive Trends</h6>
+                        <ul class="mb-0">
+                            <li>Fuel efficiency has increased by 4.2% across the fleet.</li>
+                            <li>Driver idle time is down 15% this week.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-warning border-0 shadow-sm mb-4">
+                        <h6 class="fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Areas for Improvement</h6>
+                        <ul class="mb-0">
+                            <li>Maintenance costs are trending 5% higher than last quarter.</li>
+                            <li>Two vehicles (Van-04, Truck-12) are due for preventative maintenance next week.</li>
+                        </ul>
+                    </div>
+                    
+                    <h6 class="fw-bold mt-4">AI Recommendation</h6>
+                    <p class="text-muted">We recommend scheduling maintenance for the 2 flagged vehicles to prevent breakdown costs. Also, consider assigning longer routes to your hybrid vehicles to maximize the recent fuel efficiency gains.</p>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Utilization Line Chart
+    const ctxUtil = document.getElementById('utilizationChart').getContext('2d');
+    new Chart(ctxUtil, {
+        type: 'line',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Active Vehicles',
+                data: [65, 75, 70, 85],
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'Idle Vehicles',
+                data: [35, 25, 30, 15],
+                borderColor: '#CBD5E1',
+                borderWidth: 2,
+                borderDash: [5, 5],
+                fill: false,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { borderDash: [2, 2] } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Cost Doughnut Chart
+    const ctxCost = document.getElementById('costChart').getContext('2d');
+    const dynamicCostData = {{ cost_data|safe }};
+    new Chart(ctxCost, {
+        type: 'doughnut',
+        data: {
+            labels: ['Fuel', 'Maintenance', 'Driver Costs'],
+            datasets: [{
+                data: dynamicCostData,
+                backgroundColor: ['#3B82F6', '#F59E0B', '#06B6D4'],
+                borderWidth: 0,
+                cutout: '75%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } }
+        }
+    });
+    
+    // Simulate AI generation delay
+    const aiModal = document.getElementById('aiSummaryModal');
+    if (aiModal) {
+        aiModal.addEventListener('show.bs.modal', function () {
+            document.getElementById('aiLoading').classList.remove('d-none');
+            document.getElementById('aiContent').classList.add('d-none');
+            
+            setTimeout(() => {
+                document.getElementById('aiLoading').classList.add('d-none');
+                document.getElementById('aiContent').classList.remove('d-none');
+                document.getElementById('aiContent').style.animation = 'fadeIn 0.5s ease';
+            }, 1500);
+        });
+    }
+});
+</script>
+{% endblock %}

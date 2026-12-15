@@ -1,0 +1,91 @@
+/* global.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--clr-white);
+    color: var(--clr-asphalt);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--clr-navy);
+    font-weight: 700;
+}
+
+/* Glassmorphism Utilities */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-glass);
+    transition: var(--transition-smooth);
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-float);
+}
+
+.glass-card-dark {
+    background: var(--glass-dark-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-dark-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-glass);
+    color: var(--clr-white);
+}
+
+/* Buttons */
+.btn-fleet-primary {
+    background: var(--grad-fleet);
+    color: var(--clr-white);
+    border: none;
+    border-radius: var(--radius-btn);
+    padding: 12px 28px;
+    font-weight: 600;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 15px rgba(22, 50, 79, 0.2);
+}
+
+.btn-fleet-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(22, 50, 79, 0.3);
+    color: var(--clr-white);
+}
+
+.btn-fleet-cyan {
+    background: var(--grad-route);
+    color: var(--clr-white);
+    border: none;
+    border-radius: var(--radius-btn);
+    padding: 12px 28px;
+    font-weight: 600;
+    transition: var(--transition-smooth);
+}
+
+.btn-fleet-cyan:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(57, 192, 237, 0.3);
+    color: var(--clr-white);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--clr-silver);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--clr-gray);
+}

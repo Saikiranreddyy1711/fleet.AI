@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}System Health | Fleet Intelligence{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0" style="font-family: var(--font-heading); color: var(--clr-navy);">
+                <i class="fa-solid fa-heart-pulse me-2 text-danger"></i> System Health
+            </h2>
+            <small class="text-muted">Live Infrastructure Monitoring</small>
+        </div>
+        <button class="btn btn-outline-secondary shadow-sm"><i class="fa-solid fa-rotate me-2"></i>Refresh</button>
+    </div>
+
+    <div class="row g-4">
+        <!-- DB Status -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-top border-4 border-success">
+                <i class="fa-solid fa-database fa-3x mb-3 text-success"></i>
+                <h5 class="fw-bold">MySQL Database</h5>
+                <span class="badge bg-success rounded-pill px-3">Healthy</span>
+                <p class="small text-muted mt-2 mb-0">Response: 12ms</p>
+            </div>
+        </div>
+
+        <!-- Redis Status -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-top border-4 border-success">
+                <i class="fa-solid fa-layer-group fa-3x mb-3 text-success"></i>
+                <h5 class="fw-bold">Redis Broker</h5>
+                <span class="badge bg-success rounded-pill px-3">Healthy</span>
+                <p class="small text-muted mt-2 mb-0">Local instance connected</p>
+            </div>
+        </div>
+
+        <!-- Celery Status -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-top border-4 border-warning">
+                <i class="fa-solid fa-gears fa-3x mb-3 text-warning"></i>
+                <h5 class="fw-bold">Celery Workers</h5>
+                <span class="badge bg-warning text-dark rounded-pill px-3">Eager Mode</span>
+                <p class="small text-muted mt-2 mb-0">Development fallback active</p>
+            </div>
+        </div>
+
+        <!-- AI API Status -->
+        <div class="col-md-3">
+            <div class="glass-card p-4 text-center border-top border-4 border-primary">
+                <i class="fa-solid fa-brain fa-3x mb-3 text-primary"></i>
+                <h5 class="fw-bold">Hugging Face API</h5>
+                <span class="badge bg-primary rounded-pill px-3">Connected</span>
+                <p class="small text-muted mt-2 mb-0">Auth Token Valid</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

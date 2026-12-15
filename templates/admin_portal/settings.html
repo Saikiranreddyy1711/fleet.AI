@@ -1,0 +1,182 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}System Settings{% endblock %}
+{% block portal_subtitle %}Configure global application parameters and integrations{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="list-group list-group-flush border rounded stat-card p-0" id="settings-tabs" role="tablist">
+            <a href="#org" class="list-group-item list-group-item-action active fw-bold py-3 border-0" data-bs-toggle="tab" role="tab"><i class="fa-solid fa-building me-2"></i> Organization</a>
+            <a href="#roles" class="list-group-item list-group-item-action py-3 border-0" data-bs-toggle="tab" role="tab"><i class="fa-solid fa-users-gear me-2"></i> Roles & Permissions</a>
+            <a href="#api" class="list-group-item list-group-item-action py-3 border-0" data-bs-toggle="tab" role="tab"><i class="fa-solid fa-plug me-2"></i> Integrations (API)</a>
+            <a href="#security" class="list-group-item list-group-item-action py-3 border-0" data-bs-toggle="tab" role="tab"><i class="fa-solid fa-shield-halved me-2"></i> Security</a>
+            <a href="#notifications" class="list-group-item list-group-item-action py-3 border-0" data-bs-toggle="tab" role="tab"><i class="fa-solid fa-bell me-2"></i> Notification Rules</a>
+        </div>
+    </div>
+    
+    <div class="col-md-9 tab-content">
+        <!-- Organization Tab -->
+        <div class="stat-card tab-pane fade show active" id="org" role="tabpanel">
+            <h5 class="fw-bold mb-4 border-bottom pb-3">Organization Profile</h5>
+            
+            <form method="POST" action="{% url 'admin_portal:settings' %}">
+                {% csrf_token %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Company Name</label>
+                        <input type="text" name="company_name" class="form-control" value="{{ settings.company_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Primary Email</label>
+                        <input type="email" name="primary_email" class="form-control" value="{{ settings.primary_email }}">
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Timezone</label>
+                        <select name="timezone" class="form-select">
+                            <option value="UTC (Coordinated Universal Time)" {% if settings.timezone == 'UTC (Coordinated Universal Time)' %}selected{% endif %}>UTC (Coordinated Universal Time)</option>
+                            <option value="EST (Eastern Standard Time)" {% if settings.timezone == 'EST (Eastern Standard Time)' %}selected{% endif %}>EST (Eastern Standard Time)</option>
+                            <option value="PST (Pacific Standard Time)" {% if settings.timezone == 'PST (Pacific Standard Time)' %}selected{% endif %}>PST (Pacific Standard Time)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Currency</label>
+                        <select name="currency" class="form-select">
+                            <option value="USD ($)" {% if settings.currency == 'USD ($)' %}selected{% endif %}>USD ($)</option>
+                            <option value="EUR (€)" {% if settings.currency == 'EUR (€)' %}selected{% endif %}>EUR (€)</option>
+                            <option value="GBP (£)" {% if settings.currency == 'GBP (£)' %}selected{% endif %}>GBP (£)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <h5 class="fw-bold mb-3 border-bottom pb-3">AI Engine Configuration</h5>
+                
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="aiAutoDispatch" name="ai_auto_dispatch" {% if settings.ai_auto_dispatch %}checked{% endif %}>
+                    <label class="form-check-label fw-bold" for="aiAutoDispatch">Enable AI Auto-Dispatching</label>
+                    <div class="form-text mt-0">Allows the AI to automatically assign drivers and routes based on utilization.</div>
+                </div>
+                
+                <div class="form-check form-switch mb-4">
+                    <input class="form-check-input" type="checkbox" id="aiPredictiveMaint" name="ai_predictive_maint" {% if settings.ai_predictive_maint %}checked{% endif %}>
+                    <label class="form-check-label fw-bold" for="aiPredictiveMaint">Predictive Maintenance Alerts</label>
+                    <div class="form-text mt-0">Analyze telemetry data to predict breakdowns before they occur.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+            </form>
+        </div>
+        
+        <!-- Roles & Permissions Tab -->
+        <div class="stat-card tab-pane fade" id="roles" role="tabpanel">
+            <h5 class="fw-bold mb-4 border-bottom pb-3">Roles & Permissions</h5>
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-users-gear fs-1 mb-3 text-primary opacity-50"></i>
+                <h6>Role management is currently handled via the main Users dashboard.</h6>
+                <a href="{% url 'admin_portal:users' %}" class="btn btn-outline-primary mt-3 rounded-pill px-4">Go to Users</a>
+            </div>
+        </div>
+
+        <!-- API Integrations Tab -->
+        <div class="stat-card tab-pane fade" id="api" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                <h5 class="fw-bold mb-0">API Integrations</h5>
+                <form method="POST" action="{% url 'admin_portal:generate_api_key' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="name" value="Integration Key">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="fa-solid fa-plus me-1"></i> Generate New Key
+                    </button>
+                </form>
+            </div>
+            
+            {% if api_keys %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-muted small fw-bold text-uppercase border-0 rounded-start">Key Name</th>
+                            <th class="text-muted small fw-bold text-uppercase border-0">Secret Key</th>
+                            <th class="text-muted small fw-bold text-uppercase border-0">Created</th>
+                            <th class="text-muted small fw-bold text-uppercase border-0 rounded-end text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key in api_keys %}
+                        <tr>
+                            <td class="fw-bold">{{ key.name }}</td>
+                            <td><code class="text-dark bg-light px-2 py-1 rounded">{{ key.key }}</code></td>
+                            <td class="text-muted small">{{ key.created_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <form method="POST" action="{% url 'admin_portal:delete_api_key' key.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-light text-danger border" onclick="return confirm('Revoke this API Key? Any integrations using it will immediately fail.');">
+                                        <i class="fa-solid fa-trash"></i> Revoke
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-plug fs-1 mb-3 text-primary opacity-50"></i>
+                <h6>No active API keys found.</h6>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Security Tab -->
+        <div class="stat-card tab-pane fade" id="security" role="tabpanel">
+            <h5 class="fw-bold mb-4 border-bottom pb-3">Security Settings</h5>
+            
+            <form method="POST" action="{% url 'admin_portal:settings' %}">
+                {% csrf_token %}
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="twoFactor" name="enforce_2fa" {% if settings.enforce_2fa %}checked{% endif %}>
+                    <label class="form-check-label fw-bold" for="twoFactor">Enforce Two-Factor Authentication</label>
+                    <div class="form-text mt-0">Require all administrator accounts to use 2FA.</div>
+                </div>
+                
+                <div class="mb-4 mt-4 col-md-6">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Automatic Session Timeout (Minutes)</label>
+                    <div class="input-group">
+                        <input type="number" name="session_timeout" class="form-control" value="{{ settings.session_timeout|default:30 }}" min="5" max="1440">
+                        <span class="input-group-text bg-light">Minutes</span>
+                    </div>
+                    <div class="form-text mt-2">Log users out after inactivity.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary px-4 mt-2">Save Security Settings</button>
+            </form>
+        </div>
+
+        <!-- Notification Rules Tab -->
+        <div class="stat-card tab-pane fade" id="notifications" role="tabpanel">
+            <h5 class="fw-bold mb-4 border-bottom pb-3">Notification Rules</h5>
+            
+            <form method="POST" action="{% url 'admin_portal:settings' %}">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold text-uppercase">System Alerts Email Digest</label>
+                    <input type="email" name="notification_email" class="form-control" placeholder="e.g. alerts@fleetai.com" value="{{ settings.notification_email|default:'' }}">
+                    <div class="form-text mt-2">Receive daily summaries of maintenance and compliance alerts.</div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Webhook Integration URL</label>
+                    <input type="url" name="webhook_url" class="form-control" placeholder="https://api.slack.com/..." value="{{ settings.webhook_url|default:'' }}">
+                    <div class="form-text mt-2">Send real-time JSON payloads for critical events (like accidents or AI re-routes).</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary px-4 mt-2">Save Notification Rules</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,423 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_content %}
+        <div class="hero-section">
+            <div class="hero-text">
+                <h1>Good Morning, {{ request.user.first_name|default:"raj" }}! 👋</h1>
+                <p>Here's what's happening with your fleet today.</p>
+                
+                <div class="status-badges">
+                    <div class="status-badge">
+                        <div class="status-icon green">
+                            <i class="fa-solid fa-shield-check"></i>
+                        </div>
+                        <div class="status-info">
+                            <span>All Systems</span>
+                            <span>Operational</span>
+                        </div>
+                    </div>
+                    <div class="status-badge">
+                        <div class="status-icon blue">
+                            <i class="fa-solid fa-cloud-sun"></i>
+                        </div>
+                        <div class="status-info">
+                            <span>Weather</span>
+                            <span>24&deg;C | Clear</span>
+                        </div>
+                    </div>
+                    <div class="status-badge">
+                        <div class="status-icon red">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div class="status-info">
+                            <span>Location</span>
+                            <span>Delhi, India</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-row">
+            <!-- Trips -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <img src="{% static 'images/icon_3d_truck.png' %}" alt="Truck Icon">
+                    </div>
+                    <div>
+                        <div class="kpi-value">3</div>
+                        <div class="kpi-label">Upcoming Trips</div>
+                        <div class="kpi-subtext blue">1 today &bull; 2 this week</div>
+                    </div>
+                </div>
+                <div class="kpi-sparkline"><canvas id="sparkTrips"></canvas></div>
+            </div>
+            
+            <!-- Fuel -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <img src="{% static 'images/icon_3d_gas_pump.png' %}" alt="Gas Pump Icon">
+                    </div>
+                    <div>
+                        <div class="kpi-value">8.4 <span style="font-size: 1.1rem; font-weight: 800; color: #111827;">MPG</span></div>
+                        <div class="kpi-label">Avg Fuel Efficiency</div>
+                        <div class="kpi-subtext green"><i class="fa-solid fa-arrow-up"></i> 1.6 from last week</div>
+                    </div>
+                </div>
+                <div class="kpi-sparkline"><canvas id="sparkFuel"></canvas></div>
+            </div>
+            
+            <!-- Maintenance -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <img src="{% static 'images/icon_3d_wrench.png' %}" alt="Wrench Icon">
+                    </div>
+                    <div>
+                        <div class="kpi-value">1</div>
+                        <div class="kpi-label">Maintenance Due</div>
+                        <div class="kpi-subtext orange">Next: Tomorrow</div>
+                    </div>
+                </div>
+                <div class="kpi-sparkline"><canvas id="sparkMaint"></canvas></div>
+            </div>
+            
+            <!-- Alerts -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-icon">
+                        <img src="{% static 'images/icon_3d_bell.png' %}" alt="Bell Icon">
+                    </div>
+                    <div>
+                        <div class="kpi-value">2</div>
+                        <div class="kpi-label">Active Alerts</div>
+                        <div class="kpi-subtext red">View all alerts</div>
+                    </div>
+                </div>
+                <div class="kpi-sparkline"><canvas id="sparkAlerts"></canvas></div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- Left Column: Chart & Quick Actions -->
+            <div class="left-col">
+                <div class="glass-card mb-4" style="padding: 30px;">
+                    <div class="card-header-flex">
+                        <h3 class="card-title">Fuel Efficiency Trend</h3>
+                        <a href="#" class="card-action text-decoration-none">This Week <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="mainTrendChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-stats-row mt-4">
+                        <div class="chart-stat-item">
+                            <div class="chart-stat-icon green"><i class="fa-solid fa-leaf"></i></div>
+                            <div class="chart-stat-info">
+                                <h5>12%</h5>
+                                <p>Fuel Savings<br>vs last week</p>
+                            </div>
+                        </div>
+                        <div class="chart-stat-item">
+                            <div class="chart-stat-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="chart-stat-info">
+                                <h5>98%</h5>
+                                <p>On-Time Delivery<br>this week</p>
+                            </div>
+                        </div>
+                        <div class="chart-stat-item">
+                            <div class="chart-stat-icon orange"><i class="fa-solid fa-stopwatch"></i></div>
+                            <div class="chart-stat-info">
+                                <h5>45h 20m</h5>
+                                <p>Total Driving Time<br>this week</p>
+                            </div>
+                        </div>
+                        <div class="chart-stat-item">
+                            <div class="chart-stat-icon purple"><i class="fa-solid fa-gauge-high"></i></div>
+                            <div class="chart-stat-info">
+                                <h5>320 km</h5>
+                                <p>Total Distance<br>this week</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions-title">
+                    <i class="fa-solid fa-bolt"></i> Quick Actions
+                </div>
+                <div class="qa-row">
+                    <button class="qa-btn"><i class="fa-regular fa-calendar blue"></i> Book Trip</button>
+                    <button class="qa-btn"><i class="fa-solid fa-gas-pump green"></i> Fuel Log</button>
+                    <button class="qa-btn"><i class="fa-solid fa-wrench orange"></i> Service Request</button>
+                    <button class="qa-btn"><i class="fa-solid fa-bars-staggered purple"></i> View Reports</button>
+                </div>
+            </div>
+
+            <!-- Right Column: Lists -->
+            <div class="right-col">
+                <!-- Upcoming Trips -->
+                <div class="glass-card mb-4" style="padding: 25px 30px;">
+                    <div class="card-header-flex">
+                        <h3 class="card-title">Upcoming Trips</h3>
+                        <a href="#" class="card-action text-decoration-none" style="border:none; box-shadow:none; color: var(--text-muted);">View All</a>
+                    </div>
+                    
+                    <div class="list-item">
+                        <div class="list-content">
+                            <div class="list-title">
+                                <span class="list-dot d-inline-block me-2 blue"></span>
+                                Delivery to Chicago
+                            </div>
+                            <div class="list-desc" style="padding-left: 20px;">NY, USA &nbsp;&rarr;&nbsp; Chicago, USA</div>
+                            <div class="list-time" style="padding-left: 20px;">May 21, 2025 &bull; 09:00 AM</div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-2">
+                            <div class="list-badge green">On Time</div>
+                            <img src="{% static 'images/icon_3d_truck.png' %}" alt="Truck" style="width: 50px; height: auto;">
+                        </div>
+                    </div>
+                    
+                    <div class="list-item">
+                        <div class="list-content">
+                            <div class="list-title">
+                                <span class="list-dot d-inline-block me-2 orange"></span>
+                                Supply to Boston
+                            </div>
+                            <div class="list-desc" style="padding-left: 20px;">NY, USA &nbsp;&rarr;&nbsp; Boston, USA</div>
+                            <div class="list-time" style="padding-left: 20px;">May 22, 2025 &bull; 11:30 AM</div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-2">
+                            <div class="list-badge orange">Scheduled</div>
+                            <img src="{% static 'images/icon_3d_truck.png' %}" alt="Truck" style="width: 50px; height: auto;">
+                        </div>
+                    </div>
+                    
+                    <div class="list-item">
+                        <div class="list-content">
+                            <div class="list-title">
+                                <span class="list-dot d-inline-block me-2 red"></span>
+                                Pickup from Seattle
+                            </div>
+                            <div class="list-desc" style="padding-left: 20px;">Seattle, USA &nbsp;&rarr;&nbsp; NY, USA</div>
+                            <div class="list-time" style="padding-left: 20px;">May 24, 2025 &bull; 02:00 PM</div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-2">
+                            <div class="list-badge" style="background:#fee2e2; color:var(--accent-red);">Pending</div>
+                            <img src="{% static 'images/icon_3d_truck.png' %}" alt="Truck" style="width: 50px; height: auto;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="glass-card" style="padding: 25px 30px;">
+                    <div class="card-header-flex">
+                        <h3 class="card-title">Notifications</h3>
+                        <a href="#" class="card-action text-decoration-none" style="border:none; box-shadow:none; color: var(--text-muted);">View All</a>
+                    </div>
+                    
+                    <div class="list-item align-items-start">
+                        <div class="notification-icon green">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                        <div class="list-content">
+                            <div class="list-title d-flex justify-content-between align-items-center">
+                                Maintenance Reminder
+                                <span class="list-time">2h ago</span>
+                            </div>
+                            <div class="list-desc">Vehicle NY-1234 is due for maintenance tomorrow.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="list-item align-items-start">
+                        <div class="notification-icon blue">
+                            <i class="fa-solid fa-gas-pump"></i>
+                        </div>
+                        <div class="list-content">
+                            <div class="list-title d-flex justify-content-between align-items-center">
+                                Fuel Alert
+                                <span class="list-time">4h ago</span>
+                            </div>
+                            <div class="list-desc">Fuel level low in Vehicle NY-5678.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="list-item align-items-start">
+                        <div class="notification-icon orange">
+                            <i class="fa-regular fa-file-lines"></i>
+                        </div>
+                        <div class="list-content">
+                            <div class="list-title d-flex justify-content-between align-items-center">
+                                Document Expiry
+                                <span class="list-time">1d ago</span>
+                            </div>
+                            <div class="list-desc">Insurance document for NY-4321 expires in 5 days.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Shared sparkline options (now with dots and gradients like the mockup)
+    const getSparklineGradient = (ctx, color) => {
+        const gradient = ctx.createLinearGradient(0, 0, 0, 40);
+        gradient.addColorStop(0, color.replace('1)', '0.2)')); // e.g. rgba(49,130,206,0.2)
+        gradient.addColorStop(1, color.replace('1)', '0)'));
+        return gradient;
+    };
+
+    const sparklineBaseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+            x: { display: false },
+            y: { display: false, beginAtZero: false } // don't begin at zero for better curves
+        },
+        elements: { 
+            point: { radius: 3, backgroundColor: '#fff', borderWidth: 2 }, 
+            line: { tension: 0.4, borderWidth: 2 } 
+        },
+        layout: { padding: 4 }
+    };
+
+    if (document.getElementById('sparkTrips')) {
+        const ctx = document.getElementById('sparkTrips').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['1','2','3','4','5','6','7'], datasets: [{ data: [2, 3, 2, 4, 3, 5, 4], borderColor: '#3182ce', backgroundColor: getSparklineGradient(ctx, 'rgba(49, 130, 206, 1)'), fill: true, pointBorderColor: '#3182ce' }] },
+            options: sparklineBaseOptions
+        });
+    }
+    if (document.getElementById('sparkFuel')) {
+        const ctx = document.getElementById('sparkFuel').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['1','2','3','4','5','6','7'], datasets: [{ data: [7.5, 7.8, 7.6, 8.1, 8.4, 8.2, 8.6], borderColor: '#38a169', backgroundColor: getSparklineGradient(ctx, 'rgba(56, 161, 105, 1)'), fill: true, pointBorderColor: '#38a169' }] },
+            options: sparklineBaseOptions
+        });
+    }
+    if (document.getElementById('sparkMaint')) {
+        const ctx = document.getElementById('sparkMaint').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['1','2','3','4','5','6','7'], datasets: [{ data: [3, 4, 3, 5, 2, 4, 3], borderColor: '#dd6b20', backgroundColor: getSparklineGradient(ctx, 'rgba(221, 107, 32, 1)'), fill: true, pointBorderColor: '#dd6b20' }] },
+            options: sparklineBaseOptions
+        });
+    }
+    if (document.getElementById('sparkAlerts')) {
+        const ctx = document.getElementById('sparkAlerts').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['1','2','3','4','5','6','7'], datasets: [{ data: [2, 1, 3, 2, 4, 2, 3], borderColor: '#e53e3e', backgroundColor: getSparklineGradient(ctx, 'rgba(229, 62, 62, 1)'), fill: true, pointBorderColor: '#e53e3e' }] },
+            options: sparklineBaseOptions
+        });
+    }
+
+    // Initialize main trend chart if it exists
+    const trendEl = document.getElementById('mainTrendChart');
+    if (trendEl) {
+        const trendCtx = trendEl.getContext('2d');
+        const gradient = trendCtx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(101, 122, 61, 0.4)'); // Adjusted to match the #657A3D color in mockup
+        gradient.addColorStop(1, 'rgba(101, 122, 61, 0.0)');
+        
+        // Custom tooltips setup to match the pill
+        const getOrCreateTooltip = (chart) => {
+            let tooltipEl = chart.canvas.parentNode.querySelector('div');
+            if (!tooltipEl) {
+                tooltipEl = document.createElement('div');
+                tooltipEl.classList.add('chartjs-tooltip');
+                chart.canvas.parentNode.appendChild(tooltipEl);
+            }
+            return tooltipEl;
+        };
+        
+        const externalTooltipHandler = (context) => {
+            const {chart, tooltip} = context;
+            const tooltipEl = getOrCreateTooltip(chart);
+
+            if (tooltip.opacity === 0) {
+                tooltipEl.style.opacity = 0;
+                return;
+            }
+
+            if (tooltip.body) {
+                const titleLines = tooltip.title || [];
+                const bodyLines = tooltip.body.map(b => b.lines);
+
+                let innerHtml = '<div class="tooltip-val">' + bodyLines[0] + ' <span>MPG</span></div>';
+                innerHtml += '<div class="tooltip-label">' + titleLines[0] + '</div>';
+                tooltipEl.innerHTML = innerHtml;
+            }
+
+            const position = context.chart.canvas.getBoundingClientRect();
+            tooltipEl.style.opacity = 1;
+            tooltipEl.style.left = position.left + window.pageXOffset + tooltip.caretX + 'px';
+            tooltipEl.style.top = position.top + window.pageYOffset + tooltip.caretY - 70 + 'px'; // Float above
+        };
+
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Fuel Efficiency',
+                    data: [13, 20, 32, 28, 30, 22, 16], // Adjusted data to form a bell curve
+                    borderColor: '#657A3D',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#657A3D',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: false,
+                        position: 'nearest',
+                        external: externalTooltipHandler
+                    }
+                },
+                scales: {
+                    y: { 
+                        min: 0, 
+                        max: 40, 
+                        grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '600' },
+                            color: '#9ca3af',
+                            stepSize: 10
+                        }
+                    },
+                    x: { 
+                        grid: { display: false, drawBorder: false },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '600' },
+                            color: '#9ca3af'
+                        }
+                    }
+                },
+                layout: { padding: { top: 20 } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

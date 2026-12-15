@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Integration Center | Fleet Intelligence{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0" style="font-family: var(--font-heading); color: var(--clr-navy);">
+                <i class="fa-solid fa-plug-circle-check me-2 text-primary"></i> Integration Center
+            </h2>
+            <small class="text-muted">Manage 3rd Party APIs & Webhooks</small>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- OpenStreetMap -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 d-flex align-items-center justify-content-between border-start border-4 border-success">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-map-location-dot fa-2x text-secondary"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">OpenStreetMap</h5>
+                        <small class="text-muted">Active Map Provider (Default)</small>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge bg-success me-2">Active</span>
+                    <button class="btn btn-sm btn-outline-secondary">Configure</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SMTP Email -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 d-flex align-items-center justify-content-between border-start border-4 border-secondary opacity-75">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-envelope fa-2x text-secondary"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">SMTP Mail Server</h5>
+                        <small class="text-muted">Disabled via Environment</small>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge bg-secondary me-2">Disabled</span>
+                    <button class="btn btn-sm btn-outline-secondary">Configure</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hugging Face -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 d-flex align-items-center justify-content-between border-start border-4 border-primary">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-robot fa-2x text-primary"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Hugging Face (AI Inference)</h5>
+                        <small class="text-muted">LLM Provider</small>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge bg-success me-2">Connected</span>
+                    <button class="btn btn-sm btn-outline-secondary">Configure</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Webhooks -->
+        <div class="col-md-6">
+            <div class="glass-card p-4 d-flex align-items-center justify-content-between border-start border-4 border-info">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-satellite-dish fa-2x text-info"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">GPS Webhooks (Ingestion)</h5>
+                        <small class="text-muted">0 Active Subscribers</small>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-primary">Add Endpoint</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

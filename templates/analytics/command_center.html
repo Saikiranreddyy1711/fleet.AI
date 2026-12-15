@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Fleet Command Center | Generative AI Intelligence{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet CSS for Maps -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+    #fleetMap { height: 500px; border-radius: 1rem; z-index: 1; }
+    .kpi-strip .stat-card { transition: transform 0.3s ease; }
+    .kpi-strip .stat-card:hover { transform: translateY(-5px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background: var(--clr-fog); min-height: 100vh;">
+    <!-- Command Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0" style="font-family: var(--font-heading); color: var(--clr-navy);">
+                <i class="fa-solid fa-satellite-dish me-2 text-danger"></i> Command Center
+            </h2>
+            <small class="text-muted"><i class="fa-solid fa-clock me-1"></i> Data Freshness: {{ kpis.last_updated }} (Live)</small>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary"><i class="fa-solid fa-filter me-2"></i>Global Filters</button>
+            <a href="{% url 'ai_engine:dashboard' %}" class="btn text-white fw-bold shadow-sm" style="background: var(--clr-cyan);"><i class="fa-solid fa-sparkles me-2"></i>AI Assistant</a>
+            <button class="btn text-white fw-bold" style="background: var(--clr-navy);" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i></button>
+        </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4 kpi-strip">
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center border-start border-4 border-primary">
+                <small class="text-muted text-uppercase fw-bold">Fleet Size</small>
+                <h3 class="fw-bold mb-0 mt-1">{{ kpis.total_vehicles }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center border-start border-4 border-success">
+                <small class="text-muted text-uppercase fw-bold">Available</small>
+                <h3 class="fw-bold mb-0 mt-1 text-success">{{ kpis.available }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center border-start border-4 border-info">
+                <small class="text-muted text-uppercase fw-bold">On Trip</small>
+                <h3 class="fw-bold mb-0 mt-1 text-info">{{ kpis.on_trip }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center border-start border-4 border-warning">
+                <small class="text-muted text-uppercase fw-bold">Maintenance</small>
+                <h3 class="fw-bold mb-0 mt-1 text-warning">{{ kpis.maintenance }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center border-start border-4 border-danger">
+                <small class="text-muted text-uppercase fw-bold">Fuel Cost</small>
+                <h3 class="fw-bold mb-0 mt-1 text-danger">${{ kpis.fuel_cost_today }}</h3>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="glass-card p-3 text-center" style="background: linear-gradient(135deg, var(--clr-cyan), var(--clr-navy)); color: white;">
+                <small class="text-uppercase fw-bold opacity-75">Health Score</small>
+                <h3 class="fw-bold mb-0 mt-1">{{ kpis.fleet_health_avg }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map & Side Panels -->
+    <div class="row g-4">
+        <!-- Interactive Map -->
+        <div class="col-lg-8">
+            <div class="glass-card p-0 overflow-hidden shadow-sm position-relative">
+                <div class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0" style="color: var(--clr-navy);"><i class="fa-solid fa-map-location-dot me-2"></i>Live Fleet Map</h5>
+                    <span class="badge bg-success">GPS Integration Ready</span>
+                </div>
+                <div id="fleetMap"></div>
+            </div>
+        </div>
+        
+        <!-- Action Queue & Alerts -->
+        <div class="col-lg-4">
+            <!-- Priority Queue -->
+            <div class="glass-card p-4 mb-4" style="height: 250px; overflow-y: auto;">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-clipboard-list me-2"></i>Decision Queue</h6>
+                
+                {% if kpis.maintenance > 0 %}
+                <div class="alert alert-warning border-0 shadow-sm d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong><i class="fa-solid fa-wrench me-2"></i>Maintenance Due</strong><br>
+                        <small>Vehicles require immediate review.</small>
+                    </div>
+                    <button class="btn btn-sm btn-dark">Review</button>
+                </div>
+                {% endif %}
+                
+                <div class="alert alert-danger border-0 shadow-sm d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong><i class="fa-solid fa-fire me-2"></i>Fuel Anomaly</strong><br>
+                        <small>Detected 13% spike in Route B.</small>
+                    </div>
+                    <button class="btn btn-sm btn-dark">Explain (AI)</button>
+                </div>
+            </div>
+            
+            <!-- AI Mini Insight -->
+            <div class="glass-card p-4 text-white" style="background: var(--clr-navy); border-top: 4px solid var(--clr-cyan);">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-robot me-2"></i>AI Executive Summary</h6>
+                <p class="small opacity-75 mb-0">The fleet is operating at 87% utilization. The predictive maintenance model warns that 2 vehicles in the heavy truck division face a high risk of breakdown within 48 hours. Redirecting routes to avoid I-95 congestion could save estimated $450 in fuel today.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Initialize Map
+        const map = L.map('fleetMap').setView([34.0522, -118.2437], 10); // Default LA
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        
+        // Load Location Data
+        const locations = JSON.parse('{{ locations_json|escapejs }}');
+        const bounds = [];
+        
+        locations.forEach(loc => {
+            const marker = L.marker([loc.lat, loc.lon]).addTo(map);
+            bounds.push([loc.lat, loc.lon]);
+            
+            // Popup Content
+            marker.bindPopup(`
+                <strong>${loc.reg}</strong><br>
+                Status: ${loc.status}<br>
+                Updated: ${new Date(loc.recorded_at).toLocaleTimeString()}<br>
+                Source: ${loc.source}
+            `);
+        });
+        
+        if (bounds.length > 0) {
+            map.fitBounds(bounds);
+        }
+    });
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+    }
+</script>
+{% endblock %}

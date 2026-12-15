@@ -1,0 +1,439 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Settings | Fleet Operations{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    /* Main Layout */
+    .settings-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .settings-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.02);
+        overflow: hidden;
+    }
+    
+    /* Header Area */
+    .settings-header {
+        position: relative;
+        padding: 3rem 4rem 2rem 4rem;
+        background: linear-gradient(135deg, #ffffff 60%, #fbfbfb 100%);
+    }
+    .header-text-block {
+        position: relative;
+        z-index: 10;
+        max-width: 60%;
+    }
+    .settings-title {
+        color: #1a365d;
+        font-weight: 800;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+    .settings-subtitle {
+        color: #64748b;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+    .header-graphic {
+        position: absolute;
+        top: 0;
+        right: 2rem;
+        height: 220px;
+        z-index: 1;
+        opacity: 0.95;
+    }
+
+    /* Content Area */
+    .settings-content {
+        padding: 0 4rem 3rem 4rem;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        margin-top: 2rem;
+    }
+    .section-icon {
+        width: 36px;
+        height: 36px;
+        background: #f0f7f2;
+        color: #5a7c5c;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        margin-right: 12px;
+    }
+    .section-title {
+        color: #1a365d;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    /* Notifications Block */
+    .notif-container {
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #ffffff;
+    }
+    .notif-row {
+        display: flex;
+        align-items: center;
+        padding: 1.2rem 1.5rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .notif-row:last-child {
+        border-bottom: none;
+    }
+    .notif-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.1rem;
+    }
+    .notif-text-block {
+        flex: 1;
+    }
+    .notif-title {
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 0.2rem;
+    }
+    .notif-desc {
+        color: #64748b;
+        font-size: 0.8rem;
+    }
+
+    /* Custom Toggles inside Notif Row */
+    .custom-switch {
+        margin-right: 1.5rem;
+        padding-left: 0;
+    }
+    .custom-switch .form-check-input {
+        width: 3.2rem;
+        height: 1.7rem;
+        background-color: #e2e8f0;
+        border: none;
+        border-radius: 2rem;
+        margin-left: 0;
+        margin-top: 0;
+        cursor: pointer;
+        box-shadow: none !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+        background-position: left center;
+        transition: background-position .15s ease-in-out;
+    }
+    .custom-switch .form-check-input:checked {
+        background-color: #3b82f6;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+        background-position: right center;
+    }
+
+    /* Theme Cards */
+    .theme-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .theme-card:hover {
+        border-color: #cbd5e1;
+    }
+    .theme-card.selected {
+        border: 1px solid #6a7c5c; /* Olive green */
+        background: #fdfdfd;
+        box-shadow: 0 4px 15px rgba(106, 124, 92, 0.05);
+    }
+    
+    .theme-bg-img {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 55%;
+        object-fit: cover;
+        z-index: 0;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 10%, black 50%, black 100%);
+        mask-image: linear-gradient(to right, transparent 0%, transparent 10%, black 50%, black 100%);
+        opacity: 0.95;
+    }
+
+    .theme-content {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    /* Custom Radio for Theme Card */
+    .theme-radio {
+        width: 1.4rem;
+        height: 1.4rem;
+        margin-right: 1.5rem;
+        border: 2px solid #cbd5e1;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .theme-card.selected .theme-radio {
+        border-color: #6a7c5c;
+    }
+    .theme-card.selected .theme-radio::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        background: #6a7c5c;
+        border-radius: 50%;
+    }
+
+    .theme-icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1.2rem;
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+    .theme-title {
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 1.05rem;
+        margin-bottom: 0.2rem;
+    }
+    .theme-desc {
+        color: #64748b;
+        font-size: 0.85rem;
+    }
+    .badge-active {
+        background: #6a7c5c;
+        color: white;
+        font-size: 0.7rem;
+        padding: 4px 12px;
+        border-radius: 50px;
+        margin-left: 1rem;
+        font-weight: 600;
+    }
+
+    /* Footer Section */
+    .settings-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+    }
+    .info-alert {
+        display: flex;
+        align-items: center;
+        background: #eff6ff;
+        color: #1e40af;
+        padding: 0.8rem 1.2rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .btn-save-prefs {
+        background-color: #6a7c5c;
+        color: #ffffff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 0.8rem 1.8rem;
+        border: none;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+    }
+    .btn-save-prefs:hover {
+        background-color: #5a6a4d;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(106, 124, 92, 0.25);
+    }
+</style>
+
+<div class="settings-container">
+    <div class="settings-card">
+        
+        <!-- Header -->
+        <div class="settings-header">
+            <img src="{% static 'images/settings_header_3d_gear_1786434416067.png' %}" alt="Settings Gear" class="header-graphic d-none d-md-block">
+            <div class="header-text-block">
+                <h3 class="settings-title">Settings & Preferences</h3>
+                <p class="settings-subtitle">Manage your account settings and application preferences.</p>
+            </div>
+        </div>
+        
+        <div class="settings-content">
+            <!-- Notifications -->
+            <div class="section-header">
+                <div class="section-icon"><i class="fa-solid fa-bell"></i></div>
+                <h5 class="section-title">Notifications</h5>
+            </div>
+            
+            <div class="notif-container mb-5">
+                <div class="notif-row">
+                    <div class="form-check form-switch custom-switch">
+                        <input class="form-check-input" type="checkbox" checked>
+                    </div>
+                    <div class="notif-icon-box" style="background: #eff6ff; color: #3b82f6;">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div class="notif-text-block">
+                        <div class="notif-title">Email Notifications</div>
+                        <div class="notif-desc">Receive daily summaries and critical alerts via email.</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.8rem;"></i>
+                </div>
+                
+                <div class="notif-row">
+                    <div class="form-check form-switch custom-switch">
+                        <input class="form-check-input" type="checkbox">
+                    </div>
+                    <div class="notif-icon-box" style="background: #f3f4f6; color: #8b5cf6;">
+                        <i class="fa-solid fa-comment-sms"></i>
+                    </div>
+                    <div class="notif-text-block">
+                        <div class="notif-title">SMS Alerts</div>
+                        <div class="notif-desc">Get text messages for immediate vehicle issues.</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-muted" style="font-size: 0.8rem;"></i>
+                </div>
+            </div>
+            
+            <!-- Display Preferences -->
+            <div class="section-header">
+                <div class="section-icon"><i class="fa-solid fa-display"></i></div>
+                <h5 class="section-title">Display Preferences</h5>
+            </div>
+            
+            <!-- Light Theme Card -->
+            <div class="theme-card selected">
+                <img src="{% static 'images/theme_light_bg_1786434895465.png' %}" class="theme-bg-img" alt="Light Theme">
+                <div class="theme-content">
+                    <div class="theme-radio"></div>
+                    <div class="theme-icon-box" style="color: #f59e0b;">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <div class="theme-title">Light Theme</div>
+                            <span class="badge-active">Active</span>
+                        </div>
+                        <div class="theme-desc">A clean and bright interface for comfortable viewing.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dark Theme Card -->
+            <div class="theme-card" id="theme-dark">
+                <img src="{% static 'images/theme_dark_bg_1786434911963.png' %}" class="theme-bg-img" alt="Dark Theme">
+                <div class="theme-content">
+                    <div class="theme-radio"></div>
+                    <div class="theme-icon-box" style="color: #6366f1; background: #f8fafc;">
+                        <i class="fa-solid fa-moon"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <div class="theme-title">Dark Theme <span class="fw-normal text-muted small ms-1">(Coming Soon)</span></div>
+                        </div>
+                        <div class="theme-desc">A sleek dark theme for low-light environments.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="settings-footer">
+                <div class="info-alert">
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                    Your preferences will be saved and applied across all devices.
+                </div>
+                <button type="button" class="btn-save-prefs">
+                    <i class="fa-solid fa-floppy-disk me-2"></i> Save Preferences
+                </button>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Theme Selection Logic
+        const themeCards = document.querySelectorAll('.theme-card');
+        
+        themeCards.forEach(card => {
+            card.addEventListener('click', function() {
+                // Remove selected class from all
+                themeCards.forEach(c => {
+                    c.classList.remove('selected');
+                    // Remove Active badge if exists
+                    const badge = c.querySelector('.badge-active');
+                    if (badge) badge.remove();
+                });
+                
+                // Add selected class to clicked card
+                this.classList.add('selected');
+                
+                // Add Active badge to title area
+                const titleArea = this.querySelector('.d-flex.align-items-center');
+                if (titleArea && !this.querySelector('.badge-active')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-active';
+                    badge.textContent = 'Active';
+                    titleArea.appendChild(badge);
+                }
+            });
+        });
+
+        // Save Button Logic
+        const saveBtn = document.querySelector('.btn-save-prefs');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', function() {
+                const originalHTML = this.innerHTML;
+                const originalBg = this.style.backgroundColor;
+                
+                // Visual feedback
+                this.innerHTML = '<i class="fa-solid fa-circle-check me-2"></i> Preferences Saved!';
+                this.style.backgroundColor = '#4ca154'; // brighter green for success
+                
+                // Optional: show a small toast or alert here if you had a toast library
+                
+                // Revert after 2 seconds
+                setTimeout(() => {
+                    this.innerHTML = originalHTML;
+                    this.style.backgroundColor = originalBg;
+                }, 2000);
+            });
+        }
+    });
+</script>
+{% endblock %}

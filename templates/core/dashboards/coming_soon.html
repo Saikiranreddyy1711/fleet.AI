@@ -1,0 +1,19 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+
+{% block dashboard_title %}{{ module_name }}{% endblock %}
+{% block dashboard_subtitle %}Module coming soon...{% endblock %}
+
+{% block dashboard_content %}
+<div class="stat-card text-center py-5">
+    <div class="mb-4">
+        <i class="fa-solid fa-person-digging" style="font-size: 4rem; color: var(--dash-muted);"></i>
+    </div>
+    <h3 class="fw-bold" style="color: var(--navy);">Under Construction</h3>
+    <p class="text-muted mx-auto" style="max-width: 500px;">
+        The <strong>{{ module_name }}</strong> module is currently being built out according to the implementation plan. Check back shortly!
+    </p>
+    <a href="{% url 'core:fleet_dashboard' %}" class="btn mt-3 fw-bold" style="background: var(--dash-active); color: white; border-radius: 12px; padding: 0.8rem 1.5rem;">
+        <i class="fa-solid fa-arrow-left me-2"></i> Back to Dashboard
+    </a>
+</div>
+{% endblock %}

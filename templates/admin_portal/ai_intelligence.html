@@ -1,0 +1,42 @@
+{% extends 'admin_portal/admin_base.html' %}
+
+{% block portal_title %}AI Intelligence Center{% endblock %}
+{% block portal_subtitle %}Real-time machine learning insights and anomalies{% endblock %}
+
+{% block portal_content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="stat-card h-100">
+            <h5 class="fw-bold mb-4">Anomaly Detection Engine</h5>
+            <div class="alert bg-danger bg-opacity-10 border-0 mb-3">
+                <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-triangle-exclamation me-2"></i> Fuel Efficiency Drop Detected</h6>
+                <p class="small text-danger mb-0">Vehicle <strong>NY-4829</strong> has experienced a 22% drop in fuel efficiency over the last 3 trips. Probability of mechanical issue: 87%.</p>
+                <div class="mt-2"><a href="{% url 'admin_portal:maintenance' %}" class="btn btn-sm btn-danger text-white">Schedule Maintenance</a></div>
+            </div>
+            
+            <div class="alert bg-warning bg-opacity-10 border-0 mb-3">
+                <h6 class="fw-bold text-warning mb-1"><i class="fa-solid fa-route me-2"></i> Route Deviation Anomaly</h6>
+                <p class="small text-warning mb-0 text-dark">Driver <strong>Sarah Jenkins</strong> deviated from the optimal route by 14 miles. ETA delayed by 45 minutes.</p>
+                <div class="mt-2"><a href="{% url 'admin_portal:trips' %}" class="btn btn-sm btn-warning text-dark">View Route Replay</a></div>
+            </div>
+            
+            <div class="alert bg-primary bg-opacity-10 border-0 mb-0">
+                <h6 class="fw-bold text-primary mb-1"><i class="fa-solid fa-bolt me-2"></i> Optimization Opportunity</h6>
+                <p class="small text-primary mb-0">Rearranging the delivery sequence for Trip #8912 can save approximately 4.2 miles and 15 minutes of transit time.</p>
+                <div class="mt-2"><a href="{% url 'admin_portal:trips' %}" class="btn btn-sm btn-primary text-white">Apply Optimization</a></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card h-100 bg-primary text-white text-center d-flex flex-column justify-content-center py-5">
+            <div class="mb-4">
+                <i class="fa-solid fa-brain fs-1 mb-3 text-white opacity-75"></i>
+                <h3 class="fw-bold mb-0">94.2%</h3>
+                <small class="opacity-75">AI Confidence Score</small>
+            </div>
+            <p class="small px-3 opacity-75 mb-0">The neural engine is actively monitoring 4,821 data points per second across your fleet.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

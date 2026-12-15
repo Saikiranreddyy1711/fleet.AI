@@ -1,0 +1,57 @@
+<nav class="navbar navbar-expand-lg fixed-top glass-card" style="border-radius: 0; border-top: none; border-left: none; border-right: none;" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <i class="fa-solid fa-truck-fast fs-3 me-2" style="color: var(--blue);"></i>
+            <div class="d-flex flex-column lh-1">
+                <span style="font-family: var(--font-heading); font-weight: 800; font-size: 1.5rem; color: var(--navy);">FLEET <span style="color: var(--sage, #6b8e23);">AI</span></span>
+                <span style="font-size: 0.65rem; color: #666; font-weight: 500;">Drive Smarter. Operate Better.</span>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-semibold" style="font-size: 0.95rem; color: var(--navy);">
+                <li class="nav-item">
+                    <a class="nav-link px-3 text-dark" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 text-dark" href="/about">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 text-dark" href="/features">Features</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link px-3 text-dark" href="/solutions">Solutions</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <div class="dropdown">
+                    <a class="text-decoration-none text-dark fw-medium dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fa-solid fa-globe"></i> English
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                        <li><a class="dropdown-item" href="#">English</a></li>
+                    </ul>
+                </div>
+                <a href="{% url 'accounts:login' %}" class="btn fw-semibold px-4 rounded-pill" style="border: 1px solid var(--navy); color: var(--navy);">Log in</a>
+                <a href="{% url 'accounts:register' %}" class="btn text-white fw-bold px-4 rounded-pill shadow-sm" style="background: var(--sage, #4A8344);">Start Free Trial</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    // Glass navbar on scroll
+    window.addEventListener('scroll', function() {
+        const nav = document.getElementById('mainNav');
+        if (window.scrollY > 50) {
+            nav.style.background = 'var(--glass-bg)';
+            nav.style.boxShadow = 'var(--shadow-glass)';
+        } else {
+            nav.style.background = 'transparent';
+            nav.style.boxShadow = 'none';
+        }
+    });
+</script>

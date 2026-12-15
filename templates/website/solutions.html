@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Solutions | Fleet AI{% endblock %}
+
+{% block content %}
+<style>
+    .solution-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 32px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+    
+    .ui-widget {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .pill-tag {
+        background: var(--coral);
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+    
+    /* Stats Bar */
+    .stats-bar {
+        background: rgba(0,0,0,0.02);
+        border-top: 1px solid rgba(0,0,0,0.05);
+        border-radius: 0 0 32px 0;
+    }
+    
+    /* Route SVG path */
+    .dashed-route {
+        stroke-dasharray: 8 6;
+        animation: march 20s linear infinite;
+    }
+    @keyframes march {
+        to { stroke-dashoffset: -200; }
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="position-relative pt-5 pb-4 mt-5 text-center overflow-hidden" style="background: var(--bg-main); min-height: 400px;">
+    <!-- Abstract Landscape Background -->
+    <div class="position-absolute bottom-0 start-0 w-100" style="z-index: 0; pointer-events: none; opacity: 0.85;">
+        <img src="{% static 'images/solutions_hero.png' %}" class="w-100" style="object-fit: cover; mask-image: linear-gradient(to bottom, transparent, black); -webkit-mask-image: linear-gradient(to bottom, transparent, black);" alt="Hero Landscape">
+    </div>
+    
+    <div class="container position-relative z-1 pt-5">
+        <span class="pill-tag mb-4 shadow-sm">Use Cases</span>
+        <h1 class="display-3 fw-bold mb-4" style="color: var(--navy); letter-spacing: -1.5px;">Tailored for Your Industry</h1>
+        
+        <div class="d-flex justify-content-center align-items-center mb-4 gap-2">
+            <div style="width: 4px; height: 4px; background: var(--blue-soft); border-radius: 50%;"></div>
+            <div style="width: 60px; height: 3px; background: var(--blue); border-radius: 2px;"></div>
+            <div style="width: 4px; height: 4px; background: var(--orange); border-radius: 50%;"></div>
+        </div>
+        
+        <p class="lead mx-auto" style="color: var(--text-muted); max-width: 600px;">Fleet AI adapts to the unique challenges of different logistics sectors. See how our predictive intelligence applies to your specific operations.</p>
+    </div>
+</section>
+
+<!-- Solution Cards Section -->
+<section class="py-5 position-relative z-1" style="background: var(--bg-main);">
+    <div class="container pb-5">
+        
+        <!-- Card 1: Long-Haul Freight -->
+        <div class="solution-card mb-5 d-flex flex-column flex-lg-row">
+            <!-- Content Left -->
+            <div class="w-100 w-lg-50 p-5 d-flex flex-column">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="d-flex justify-content-center align-items-center shadow-sm me-4" style="background: var(--blue-pale); width: 64px; height: 64px; border-radius: 16px;">
+                        <i class="fa-solid fa-truck-fast fs-3" style="color: var(--navy);"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--navy);">Long-Haul Freight</h2>
+                </div>
+                
+                <p class="mb-4" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">Maximize uptime for cross-country fleets. Our generative AI analyzes weather patterns, driver hours of service, and vehicle health to recommend the absolute safest and fastest cross-country routes.</p>
+                
+                <ul class="list-unstyled mb-5" style="color: var(--navy); font-weight: 600;">
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--coral);"></i> Reduce fuel consumption by 12%
+                    </li>
+                    <li class="d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--coral);"></i> Minimize unexpected breakdowns
+                    </li>
+                </ul>
+                
+                <!-- Stats Bottom -->
+                <div class="stats-bar mt-auto mx-n5 mb-n5 p-4 d-flex justify-content-between px-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-droplet text-muted fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">12%</h5>
+                            <small class="text-muted" style="font-size: 0.7rem;">Fuel Savings</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3" style="border-left: 1px solid rgba(0,0,0,0.1); padding-left: 2rem;">
+                        <i class="fa-solid fa-shield-halved text-muted fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">24/7</h5>
+                            <small class="text-muted" style="font-size: 0.7rem;">Risk Monitoring</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3" style="border-left: 1px solid rgba(0,0,0,0.1); padding-left: 2rem;">
+                        <i class="fa-solid fa-chart-line text-muted fs-4"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">98.6%</h5>
+                            <small class="text-muted" style="font-size: 0.7rem;">Route Reliability</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image Right -->
+            <div class="w-100 w-lg-50 position-relative" style="background: linear-gradient(to right, var(--bg-card), var(--blue-soft));">
+                <img src="{% static 'images/solutions_longhaul.png' %}" class="w-100 h-100" style="object-fit: cover; object-position: right;" alt="Long Haul Truck">
+                
+                <!-- SVG Map Overlay -->
+                <svg class="position-absolute top-0 start-0 w-100 h-100" style="z-index: 1;" viewBox="0 0 500 400">
+                    <path class="dashed-route" d="M 100 150 Q 200 50 300 120 T 450 80" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="10 8"/>
+                    <!-- Pins -->
+                    <circle cx="100" cy="150" r="10" fill="var(--blue)" stroke="white" stroke-width="3"/>
+                    <circle cx="450" cy="80" r="12" fill="var(--coral)" stroke="white" stroke-width="4"/>
+                </svg>
+                
+                <!-- Floating Widget: AI Route Optimization -->
+                <div class="ui-widget position-absolute p-3" style="top: 30px; right: 30px; width: 160px; z-index: 2;">
+                    <small class="d-block mb-2 text-muted fw-bold" style="font-size: 0.65rem;">AI Route Optimization</small>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="fa-solid fa-circle-check text-success" style="font-size: 0.7rem;"></i>
+                        <small class="fw-bold text-success" style="font-size: 0.65rem;">Recommended Route</small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted d-block" style="font-size: 0.6rem;">ETA</small>
+                        <h4 class="fw-bold mb-0" style="color: var(--navy);">2d 14h</h4>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block" style="font-size: 0.6rem;">Distance</small>
+                        <span class="fw-bold text-dark" style="font-size: 0.8rem;">2,842 km</span>
+                    </div>
+                    <!-- Mini area chart -->
+                    <svg width="100%" height="20" class="mt-2" viewBox="0 0 100 20">
+                        <path d="M0 20 L0 15 L20 12 L40 18 L60 8 L80 10 L100 2 L100 20 Z" fill="rgba(45, 142, 211, 0.2)"/>
+                        <path d="M0 15 L20 12 L40 18 L60 8 L80 10 L100 2" fill="none" stroke="var(--blue)" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Last-Mile Delivery -->
+        <div class="solution-card mb-5 d-flex flex-column flex-lg-row-reverse" style="background: var(--bg-cream);">
+            <!-- Content Right -->
+            <div class="w-100 w-lg-50 p-5 d-flex flex-column">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="d-flex justify-content-center align-items-center shadow-sm me-4" style="background: var(--blue-pale); width: 64px; height: 64px; border-radius: 16px;">
+                        <i class="fa-solid fa-city fs-3" style="color: var(--navy);"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--navy);">Last-Mile Delivery</h2>
+                </div>
+                
+                <p class="mb-4" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">Urban logistics require hyper-dynamic routing. Fleet AI continuously recalculates delivery sequences based on live traffic, narrow streets, and precise delivery windows.</p>
+                
+                <ul class="list-unstyled mb-5" style="color: var(--navy); font-weight: 600;">
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--blue);"></i> Increase on-time deliveries to 99%
+                    </li>
+                    <li class="d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--blue);"></i> Cut carbon emissions by optimizing paths
+                    </li>
+                </ul>
+                
+                <!-- Floating CO2 Widget -->
+                <div class="ui-widget mt-auto p-4 d-flex flex-column align-items-center justify-content-center align-self-end shadow-sm" style="width: 140px; background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);">
+                    <i class="fa-solid fa-leaf mb-2 fs-4" style="color: var(--blue);"></i>
+                    <h3 class="fw-bold mb-1" style="color: var(--navy);">-23%</h3>
+                    <small class="text-muted" style="font-size: 0.65rem;">CO₂ Emissions</small>
+                </div>
+            </div>
+            
+            <!-- Image Left -->
+            <div class="w-100 w-lg-50 position-relative d-flex justify-content-center align-items-center" style="background: var(--blue-soft);">
+                <!-- Fallback since quota blocked van image -->
+                <img src="{% static 'images/features_cta.png' %}" class="w-100 h-100" style="object-fit: cover; object-position: center;" alt="City Delivery">
+                
+                <!-- Floating Widget: Today's Deliveries -->
+                <div class="ui-widget position-absolute p-4 text-start" style="top: 40px; left: 40px; width: 150px; z-index: 2;">
+                    <small class="d-block mb-1 text-muted fw-bold" style="font-size: 0.65rem;">Today's Deliveries</small>
+                    <h2 class="fw-bold mb-0" style="color: var(--navy);">156</h2>
+                    <small class="d-block mb-3 text-muted" style="font-size: 0.6rem;">Completed</small>
+                    
+                    <div class="d-flex align-items-center gap-1 mb-3">
+                        <i class="fa-solid fa-circle-check text-success" style="font-size: 0.6rem;"></i>
+                        <small class="text-success fw-bold" style="font-size: 0.55rem;">+18% vs yesterday</small>
+                    </div>
+                    
+                    <!-- Bar Chart -->
+                    <div class="d-flex align-items-end gap-1" style="height: 40px;">
+                        <div style="width: 10px; height: 40%; background: var(--blue-pale); border-radius: 2px;"></div>
+                        <div style="width: 10px; height: 60%; background: var(--blue-pale); border-radius: 2px;"></div>
+                        <div style="width: 10px; height: 50%; background: var(--blue-pale); border-radius: 2px;"></div>
+                        <div style="width: 10px; height: 80%; background: var(--blue-pale); border-radius: 2px;"></div>
+                        <div style="width: 10px; height: 100%; background: var(--blue); border-radius: 2px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Route SVG overlay -->
+                <svg class="position-absolute bottom-0 end-0" style="width: 60%; height: 60%; z-index: 1;" viewBox="0 0 200 200">
+                    <path class="dashed-route" d="M 0 150 Q 80 180 150 50" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6 6"/>
+                    <circle cx="150" cy="50" r="8" fill="var(--blue)" stroke="white" stroke-width="2"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Card 3: Specialized Equipment -->
+        <div class="solution-card mb-5 d-flex flex-column flex-lg-row">
+            <!-- Content Left -->
+            <div class="w-100 w-lg-50 p-5 d-flex flex-column">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="d-flex justify-content-center align-items-center shadow-sm me-4" style="background: var(--olive); width: 64px; height: 64px; border-radius: 16px;">
+                        <i class="fa-solid fa-tractor fs-3 text-white"></i>
+                    </div>
+                    <h2 class="fw-bold mb-0" style="color: var(--navy);">Specialized Equipment</h2>
+                </div>
+                
+                <p class="mb-4" style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">For construction, agriculture, and municipal fleets. Track PTO (Power Take-Off) hours, specialized maintenance schedules, and geospatial containment zones.</p>
+                
+                <ul class="list-unstyled mb-5" style="color: var(--navy); font-weight: 600;">
+                    <li class="mb-3 d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--sage);"></i> Strict geofencing and asset tracking
+                    </li>
+                    <li class="d-flex align-items-center">
+                        <i class="fa-solid fa-arrow-right me-3" style="color: var(--sage);"></i> Predictive wear-and-tear models
+                    </li>
+                </ul>
+                
+                <!-- Stats Bottom -->
+                <div class="stats-bar mt-auto mx-n5 mb-n5 p-4 d-flex justify-content-between px-5" style="background: var(--sage-light); border-top: none;">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-gauge-high text-muted fs-4" style="color: var(--olive) !important;"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">98%</h5>
+                            <small class="text-dark" style="font-size: 0.7rem;">Asset Utilization</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-wrench text-muted fs-4" style="color: var(--olive) !important;"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">30%</h5>
+                            <small class="text-dark" style="font-size: 0.7rem;">Maintenance Savings</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-location-dot text-muted fs-4" style="color: var(--olive) !important;"></i>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color: var(--navy);">Real-time</h5>
+                            <small class="text-dark" style="font-size: 0.7rem;">Location Tracking</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image Right -->
+            <div class="w-100 w-lg-50 position-relative d-flex justify-content-center align-items-center" style="background: var(--sage);">
+                <!-- Fallback image since quota blocked construction equipment -->
+                <div class="w-100 h-100 position-absolute top-0 start-0 d-flex justify-content-center align-items-center" style="background: url('{% static 'images/features_truck.png' %}'); background-size: cover; filter: sepia(0.3) hue-rotate(-30deg);"></div>
+                
+                <!-- Geofence Overlay -->
+                <svg class="position-absolute bottom-0 start-0 w-100 h-50" style="z-index: 1;" viewBox="0 0 400 200">
+                    <polygon points="50,150 150,180 350,120 250,80" fill="rgba(148, 169, 103, 0.2)" stroke="white" stroke-width="2" stroke-dasharray="4 4"/>
+                    <circle cx="50" cy="150" r="5" fill="white"/>
+                    <circle cx="150" cy="180" r="5" fill="white"/>
+                    <circle cx="350" cy="120" r="5" fill="white"/>
+                    <circle cx="250" cy="80" r="5" fill="white"/>
+                </svg>
+                
+                <!-- Floating Widget: Equipment Health -->
+                <div class="ui-widget position-absolute p-4" style="top: 30px; right: 30px; width: 170px; z-index: 2;">
+                    <small class="d-block mb-3 text-muted fw-bold" style="font-size: 0.65rem;">Equipment Health</small>
+                    
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <svg width="40" height="40" viewBox="0 0 40 40" style="transform: rotate(-90deg);">
+                            <circle cx="20" cy="20" r="16" fill="none" stroke="var(--sage-light)" stroke-width="4"/>
+                            <circle cx="20" cy="20" r="16" fill="none" stroke="var(--olive)" stroke-width="4" stroke-dasharray="100" stroke-dashoffset="8" stroke-linecap="round"/>
+                        </svg>
+                        <div>
+                            <h4 class="fw-bold mb-0" style="color: var(--navy);">92%</h4>
+                            <small class="text-success fw-bold" style="font-size: 0.6rem;">Excellent</small>
+                        </div>
+                    </div>
+                    
+                    <ul class="list-unstyled mb-0" style="font-size: 0.65rem; color: var(--text-dark);">
+                        <li class="mb-2 d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i> Engine</li>
+                        <li class="mb-2 d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i> Hydraulics</li>
+                        <li class="mb-2 d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i> PTO System</li>
+                        <li class="d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i> Battery</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom CTA -->
+        <div class="solution-card mt-5 p-5 d-flex flex-column flex-lg-row align-items-center justify-content-between" style="background: var(--bg-card); border-radius: 16px;">
+            <div class="d-flex align-items-center gap-4 mb-4 mb-lg-0">
+                <div class="d-flex justify-content-center align-items-center" style="background: linear-gradient(135deg, var(--blue-soft), var(--blue)); width: 70px; height: 70px; border-radius: 50%; box-shadow: 0 10px 20px rgba(45,142,211,0.2);">
+                    <i class="fa-solid fa-wand-magic-sparkles text-white fs-3"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-2" style="color: var(--navy);">Every industry. Every challenge. One intelligent platform.</h3>
+                    <p class="mb-0 text-muted" style="font-size: 1.1rem;">Fleet AI delivers predictive intelligence that works for your world.</p>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3">
+                <a href="{% url 'accounts:register' %}" class="btn text-white fw-bold px-4 py-3 rounded-pill shadow-sm" style="background: var(--navy);">Start Free Trial &rarr;</a>
+                <button class="btn bg-white fw-bold px-4 py-3 rounded-pill shadow-sm d-flex align-items-center gap-2" style="color: var(--navy); border: 1px solid var(--border);">
+                    <i class="fa-solid fa-play"></i> Book a Demo
+                </button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

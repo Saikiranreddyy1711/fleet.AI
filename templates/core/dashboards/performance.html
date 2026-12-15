@@ -1,0 +1,136 @@
+{% extends 'core/dashboards/dashboard_base.html' %}
+{% load static %}
+
+{% block dashboard_title %}Performance Score{% endblock %}
+{% block dashboard_subtitle %}Leaderboards & Efficiency Metrics{% endblock %}
+
+{% block dashboard_content %}
+<style>
+    .score-badge {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+    
+    .score-A { background-color: rgba(101, 122, 61, 0.15); color: var(--sage); }
+    .score-B { background-color: rgba(43, 62, 80, 0.1); color: var(--navy); }
+    .score-C { background-color: rgba(245, 163, 64, 0.15); color: var(--orange); }
+    .score-D { background-color: rgba(242, 107, 114, 0.15); color: var(--coral); }
+    
+    .progress-custom {
+        height: 10px;
+        border-radius: 5px;
+        background-color: rgba(0,0,0,0.05);
+    }
+    
+    .progress-bar-custom {
+        border-radius: 5px;
+        background-color: var(--sage);
+    }
+    
+    .progress-bar-warning { background-color: var(--orange); }
+    .progress-bar-danger { background-color: var(--coral); }
+    
+    .list-item-hover {
+        transition: all 0.2s ease;
+        border-radius: 12px;
+    }
+    .list-item-hover:hover {
+        background-color: rgba(101, 122, 61, 0.03);
+    }
+</style>
+
+<!-- Top Global Metric -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="stat-card p-4 d-flex justify-content-between align-items-center bg-navy" style="background: var(--navy); color: white;">
+            <div>
+                <h6 class="text-uppercase text-white-50 fw-bold mb-1">Global Fleet Score</h6>
+                <h2 class="fw-bold mb-0">87.5 / 100</h2>
+                <small class="text-success"><i class="fa-solid fa-arrow-trend-up me-1"></i> +2.4% from last month</small>
+            </div>
+            <div class="rounded-circle p-4 border border-white border-opacity-25 text-center">
+                <i class="fa-solid fa-ranking-star fs-1" style="color: var(--dash-bg);"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    
+    <!-- Driver Leaderboard -->
+    <div class="col-md-6">
+        <div class="stat-card p-0 h-100 flex-column">
+            <div class="p-4 border-bottom bg-light">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="fa-solid fa-users me-2 text-muted"></i> Driver Leaderboard</h5>
+            </div>
+            
+            <div class="p-3">
+                {% for driver in drivers %}
+                <div class="d-flex align-items-center p-3 mb-2 list-item-hover border-bottom pb-3">
+                    <div class="score-badge {% if 'A' in driver.grade %}score-A{% elif 'B' in driver.grade %}score-B{% elif 'C' in driver.grade %}score-C{% else %}score-D{% endif %} me-3">
+                        {{ driver.grade }}
+                    </div>
+                    
+                    <div class="flex-grow-1">
+                        <h6 class="fw-bold mb-0 text-dark">{{ driver.name }}</h6>
+                        <small class="text-muted">Score: {{ driver.score }} &bull; {{ driver.incidents }} Incidents</small>
+                    </div>
+                    
+                    <div class="text-end">
+                        {% if driver.trend == 'up' %}
+                            <i class="fa-solid fa-arrow-up text-success"></i>
+                        {% elif driver.trend == 'down' %}
+                            <i class="fa-solid fa-arrow-down text-danger"></i>
+                        {% else %}
+                            <i class="fa-solid fa-minus text-muted"></i>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="p-3 mt-auto text-center border-top">
+                <a href="#" class="btn btn-sm btn-outline-secondary">View All Drivers</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vehicle Efficiency -->
+    <div class="col-md-6">
+        <div class="stat-card p-0 h-100 flex-column">
+            <div class="p-4 border-bottom bg-light">
+                <h5 class="fw-bold mb-0" style="color: var(--navy);"><i class="fa-solid fa-truck me-2 text-muted"></i> Vehicle Efficiency</h5>
+            </div>
+            
+            <div class="p-3">
+                {% for vehicle in vehicles %}
+                <div class="p-3 mb-2 list-item-hover border-bottom pb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0 text-dark">{{ vehicle.id }}</h6>
+                        <span class="badge {% if vehicle.efficiency > 90 %}bg-success-subtle text-success{% elif vehicle.efficiency > 70 %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">{{ vehicle.status }}</span>
+                    </div>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="progress progress-custom flex-grow-1">
+                            <div class="progress-bar progress-bar-custom {% if vehicle.efficiency <= 70 %}progress-bar-danger{% elif vehicle.efficiency <= 85 %}progress-bar-warning{% endif %}" role="progressbar" style="width: {{ vehicle.efficiency }}%;"></div>
+                        </div>
+                        <small class="fw-bold text-muted">{{ vehicle.efficiency }}%</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="p-3 mt-auto text-center border-top">
+                <a href="#" class="btn btn-sm btn-outline-secondary">View All Vehicles</a>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
